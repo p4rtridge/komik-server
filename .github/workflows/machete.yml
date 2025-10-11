@@ -1,0 +1,16 @@
+name: Unused dependencies
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+
+jobs:
+  check-unused-dependencies:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: bnjbvr/cargo-machete@main
