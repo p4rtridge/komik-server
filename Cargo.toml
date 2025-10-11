@@ -1,0 +1,19 @@
+[workspace.package]
+authors = ["anhduc130703@gmail.com"]
+edition = "2024"
+version = "0.1.0"
+license = "Apache-2.0"
+
+[workspace.lints.clippy]
+all = { level = "warn" }
+nursery = { level = "warn" }
+pedantic = { level = "warn" }
+
+[workspace.lints.rust]
+rust-2018-idioms = { level = "deny" }
+
+[workspace]
+members = ["komik"]
+
+[workspace.dependencies]
+tikv-jemallocator = { version = "0.6.0", features = ["background_threads_runtime_support", "background_threads"] }
