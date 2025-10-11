@@ -13,6 +13,7 @@ pedantic = { level = "warn" }
 rust-2018-idioms = { level = "deny" }
 
 [workspace]
+resolver = "3"
 members = ["komik"]
 
 [workspace.dependencies]
