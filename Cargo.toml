@@ -15,12 +15,13 @@ rust-2018-idioms = { level = "deny" }
 [workspace]
 resolver = "3"
 members = [
-    "crates/anyway", "crates/json",
+    "crates/anyway",
+    "crates/jsonify",
     "komik"
 ]
 
 [workspace.dependencies]
-json = { path = "crates/json" }
+jsonify = { path = "crates/jsonify" }
 anyway = { path = "crates/anyway" }
 
 # allocator
