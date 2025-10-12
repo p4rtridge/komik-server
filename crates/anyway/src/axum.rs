@@ -2,7 +2,7 @@ use crate::Error;
 use crate::ErrorType;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use json::Json;
+use jsonify::Json;
 use serde::Serialize;
 
 macro_rules! dispatch_response {
