@@ -14,7 +14,35 @@ rust-2018-idioms = { level = "deny" }
 
 [workspace]
 resolver = "3"
-members = ["komik"]
+members = [
+    "crates/anyway", "crates/json",
+    "komik"
+]
 
 [workspace.dependencies]
+json = { path = "crates/json" }
+anyway = { path = "crates/anyway" }
+
+# allocator
 tikv-jemallocator = { version = "0.6.0", features = ["background_threads_runtime_support", "background_threads"] }
+
+# anyway
+eyre = { version = "0.6.12" }
+color-eyre = { version = "0.6.5" }
+
+# serializer
+serde = { version = "1.0.228" }
+sonic-rs = { version = "0.5.5" }
+
+# async
+tokio = { version = "1.47.1", features = ["full"] }
+
+# http server
+axum = { version = "0.8.6" }
+
+# tracing
+tracing = { version = "0.1.41" }
+
+# misc
+bytes = { version = "1.10.1" }
+mime = { version = "0.3.17" }

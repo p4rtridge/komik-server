@@ -1,0 +1,20 @@
+[package]
+name = "json"
+authors.workspace = true
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+sonic-rs.workspace = true
+axum.workspace = true
+bytes.workspace = true
+mime.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true
