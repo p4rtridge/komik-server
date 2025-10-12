@@ -6,7 +6,11 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
+anyway.workspace = true
+
 tikv-jemallocator.workspace = true
+color-eyre.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true

@@ -1,0 +1,54 @@
+use crate::Error;
+use crate::ErrorType;
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+use json::Json;
+use serde::Serialize;
+
+macro_rules! dispatch_response {
+    ($value:expr, $message:expr; {
+        $($error_ty:pat => $status_code:expr),* $(,)?
+    }) => {{
+        match $value {
+            $(
+                $error_ty => to_axum_response($status_code, $message),
+            )*
+        }
+    }};
+}
+
+#[derive(Serialize)]
+struct ErrorResponse {
+    code: u16,
+    message: String,
+}
+
+impl ErrorResponse {
+    const fn new(code: u16, message: String) -> Self {
+        Self { code, message }
+    }
+}
+
+impl IntoResponse for Error {
+    fn into_response(self) -> Response {
+        tracing::debug!(error = ?self.error());
+
+        dispatch_response!(self.ty, self.to_string(); {
+            ErrorType::BadRequest => StatusCode::BAD_REQUEST,
+            ErrorType::Unauthorized => StatusCode::UNAUTHORIZED,
+            ErrorType::Forbidden => StatusCode::FORBIDDEN,
+            ErrorType::NotFound => StatusCode::NOT_FOUND,
+            ErrorType::Conflict => StatusCode::CONFLICT,
+            ErrorType::InternalError => StatusCode::INTERNAL_SERVER_ERROR,
+        })
+    }
+}
+
+#[inline]
+fn to_axum_response(status_code: StatusCode, message: String) -> Response {
+    (
+        status_code,
+        Json(ErrorResponse::new(status_code.as_u16(), message)),
+    )
+        .into_response()
+}
