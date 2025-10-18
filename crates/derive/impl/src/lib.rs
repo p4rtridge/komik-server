@@ -1,7 +1,7 @@
 mod service;
 
 #[proc_macro_attribute]
-pub fn komik_derive(
+pub fn komik_service(
     attrs: proc_macro::TokenStream,
     input: proc_macro::TokenStream,
 ) -> proc_macro::TokenStream {
@@ -17,7 +17,7 @@ mod tests {
     use quote::quote;
 
     #[test]
-    fn komik_derive() {
+    fn komik_service() {
         let attrs = quote! {};
         let input = quote! {
             struct MyStruct {
