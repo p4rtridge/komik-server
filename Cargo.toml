@@ -16,13 +16,16 @@ rust-2018-idioms = { level = "deny" }
 resolver = "3"
 members = [
     "crates/anyway",
+    "crates/derive",
+    "crates/derive/impl",
     "crates/jsonify",
     "komik"
 ]
 
 [workspace.dependencies]
-jsonify = { path = "crates/jsonify" }
 anyway = { path = "crates/anyway" }
+komik-derive = { path = "crates/derive" }
+jsonify = { path = "crates/jsonify" }
 
 # allocator
 tikv-jemallocator = { version = "0.6.0", features = ["background_threads_runtime_support", "background_threads"] }
@@ -47,3 +50,8 @@ tracing = { version = "0.1.41" }
 # misc
 bytes = { version = "1.10.1" }
 mime = { version = "0.3.17" }
+triomphe = { version = "0.1.15" }
+typed-builder = { version = "0.22.0" }
+proc-macro2 = { version = "1.0.101" }
+syn = { version = "2.0.106", features = ["full"] }
+quote = { version = "1.0.41" }
