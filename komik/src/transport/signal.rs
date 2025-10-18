@@ -16,7 +16,7 @@ pub async fn shutdown_signal() {
 
     tokio::select! {
         _ = ctrl_c => {},
-        _ = unix_signal => {}
+        () = unix_signal => {}
     }
 
     tracing::info!("signal received, shutting down");

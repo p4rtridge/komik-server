@@ -26,11 +26,11 @@ mod tests {
         };
 
         let expected = quote! {
-            #[doc(hidden)]
-            #[allow(non_camel_case_types)]
             #[derive(::komik_derive::typed_builder::TypedBuilder)]
             #[builder(build_method(into = MyStruct))]
             #[builder(crate_module_path = ::komik_derive::typed_builder)]
+            #[allow(non_camel_case_types)]
+            #[doc(hidden)]
             pub struct _MyStructInner {
                 field: String,
             }
@@ -51,6 +51,14 @@ mod tests {
 
                 fn deref(&self) -> &Self::Target {
                     &self.inner
+                }
+            }
+
+            impl From<_MyStructInner> for MyStruct {
+                fn from(inner: _MyStructInner) -> Self {
+                    Self {
+                        inner: ::komik_derive::triomphe::Arc::new(inner),
+                    }
                 }
             }
         };
