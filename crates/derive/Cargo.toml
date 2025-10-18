@@ -1,0 +1,14 @@
+[package]
+name = "komik-derive"
+authors.workspace = true
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+derive-impl = { path = "impl" }
+triomphe.workspace = true
+typed-builder.workspace = true
+
+[lints]
+workspace = true
