@@ -1,0 +1,2 @@
+# This file for development environment variables
+export DATABASE_URL="postgresql://user:password@localhost:5432/mydatabase"

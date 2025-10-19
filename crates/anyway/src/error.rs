@@ -1,4 +1,4 @@
-use std::fmt;
+use std::fmt::{self, Debug, Display, Formatter};
 
 #[derive(Debug, Copy, Clone)]
 pub enum ErrorType {
@@ -33,6 +33,14 @@ impl Error {
     pub const fn error(&self) -> &eyre::Report {
         &self.inner
     }
+
+    #[inline]
+    pub fn msg<M>(msg: M) -> Self
+    where
+        M: Debug + Display + Send + Sync + 'static,
+    {
+        eyre::Report::msg(msg).into()
+    }
 }
 
 impl<T> From<T> for Error
@@ -46,9 +54,9 @@ where
     }
 }
 
-impl fmt::Display for Error {
+impl Display for Error {
     #[inline]
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        <eyre::Report as fmt::Display>::fmt(self.error(), f)
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        <eyre::Report as Display>::fmt(self.error(), f)
     }
 }

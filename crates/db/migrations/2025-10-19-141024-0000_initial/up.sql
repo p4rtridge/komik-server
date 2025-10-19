@@ -1,0 +1,43 @@
+-- Schema for utility functions and collations, to keep the "public" schema clean
+CREATE SCHEMA komik;
+
+-- Unicode collation that effectively ignores all accent and case differences
+-- We use this on our username columns to achieve case insensitivity and prevent impersonation through accent characters
+CREATE COLLATION komik.ignore_accent_case (
+    provider = icu,
+    deterministic = false,
+    locale = 'und-u-ks-level1'
+    );
+
+--
+-- Now follow the actual table creation routines
+--
+
+-- BEGIN "users" TABLE
+
+CREATE TABLE users
+(
+    id                 UUID PRIMARY KEY,
+
+    -- Use special collation to ignore case and accent differences
+    username           TEXT        NOT NULL COLLATE komik.ignore_accent_case,
+    email              TEXT        NOT NULL,
+    password           TEXT,
+
+    created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE users
+    ADD CONSTRAINT "uk-users-username"
+        UNIQUE (username);
+
+ALTER TABLE users
+    ADD CONSTRAINT "uk-users-email"
+        UNIQUE (email);
+
+ALTER TABLE users
+    ADD CONSTRAINT "uk-users-password"
+        UNIQUE (password);
+
+-- END "users" TABLE

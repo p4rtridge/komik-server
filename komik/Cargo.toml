@@ -11,6 +11,7 @@ axum.workspace = true
 clap.workspace = true
 color-eyre.workspace = true
 confik.workspace = true
+db.workspace = true
 komik-derive.workspace = true
 tikv-jemallocator.workspace = true
 tokio.workspace = true

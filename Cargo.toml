@@ -2,7 +2,9 @@
 resolver = "3"
 members = [
     "crates/anyway",
+    "crates/blowcking",
     "crates/confik",
+    "crates/db",
     "crates/derive",
     "crates/derive/impl",
     "crates/jsonify",
@@ -26,7 +28,9 @@ rust-2018-idioms = { level = "deny" }
 [workspace.dependencies]
 # workspace
 anyway = { path = "crates/anyway" }
+blowcking = { path = "crates/blowcking" }
 confik = { path = "crates/confik" }
+db = { path = "crates/db" }
 jsonify = { path = "crates/jsonify" }
 komik-derive = { path = "crates/derive" }
 
@@ -37,11 +41,17 @@ tikv-jemallocator = { version = "0.6.1", features = ["background_threads"] }
 color-eyre = { version = "0.6.5" }
 eyre = { version = "0.6.12" }
 
-# async
+# runtime
+rayon = { version = "1.11.0" }
 tokio = { version = "1.48.0", features = ["full"] }
 
 # http server
 axum = { version = "0.8.6" }
+
+# database
+diesel = { version = "2.3.2", features = ["postgres_backend", "uuid"] }
+diesel-async = { version = "0.7.3", features = ["async-connection-wrapper", "postgres", "bb8", "tokio"] }
+diesel_migrations = { version = "2.3.0" }
 
 # serializer
 serde = { version = "1.0.228", features = ["derive"] }
