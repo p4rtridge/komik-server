@@ -6,11 +6,10 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
-jsonify.workspace = true
-
-eyre.workspace = true
-serde.workspace = true
 axum.workspace = true
+eyre.workspace = true
+jsonify.workspace = true
+serde.workspace = true
 tracing.workspace = true
 
 [lints]

@@ -24,6 +24,7 @@ struct ErrorResponse {
 }
 
 impl ErrorResponse {
+    #[inline]
     const fn new(code: u16, message: String) -> Self {
         Self { code, message }
     }

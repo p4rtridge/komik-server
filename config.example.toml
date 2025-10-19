@@ -1,0 +1,6 @@
+[server]
+port = 8080
+
+[database]
+url = "postgresql://user:password@localhost:5432/mydatabase"
+max-connections = 20

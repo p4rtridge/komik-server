@@ -1,0 +1,30 @@
+name: Sort Cargo.toml dependencies
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/Cargo.toml"
+
+jobs:
+  cargo-sort:
+    name: Sort Cargo.toml dependencies
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install cargo-sort
+        run: cargo install cargo-sort
+      - name: Sort dependencies in Cargo.toml files
+        run: |
+          cargo sort --workspace
+      - name: Commit sorted Cargo.toml files
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          if ! git diff --cached --quiet; then
+            git commit -m "Sort Cargo.toml dependencies"
+            git push
+          else
+            echo "No changes to commit"
+          fi
