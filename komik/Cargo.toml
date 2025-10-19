@@ -11,11 +11,11 @@ anyway.workspace = true
 confik.workspace = true
 komik-derive.workspace = true
 tracing.workspace = true
+triomphe.workspace = true
 color-eyre.workspace = true
 clap.workspace = true
 tikv-jemallocator.workspace = true
 tokio.workspace = true
-triomphe.workspace = true
 
 [lints]
 workspace = true
