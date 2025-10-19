@@ -1,4 +1,4 @@
-name: Sort Cargo.toml dependencies
+name: Sort dependencies
 on:
   push:
     branches:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   cargo-sort:
-    name: Sort Cargo.toml dependencies
+    name: Sort Cargo.toml
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
