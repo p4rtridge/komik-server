@@ -24,6 +24,7 @@ crlf = false
 table_order = [
     "package",
     "workspace",
+    "lib",
     "build-dependencies",
     "workspace.lints",
     "workspace.dependencies",
