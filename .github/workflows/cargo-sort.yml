@@ -13,7 +13,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/create-github-app-token@v2
+        id: bot-token
+        with:
+          app-id: ${{ secrets.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_SECRET }}
       - uses: actions/checkout@v5
+        with:
+          token: ${{ steps.bot-token.outputs.token }}
+          persist-credentials: false
       - name: Cache cargo-sort binary
         id: cache-cargo-sort
         uses: actions/cache@v4
@@ -28,8 +36,8 @@ jobs:
           cargo sort --workspace
       - name: Commit sorted Cargo.toml files
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "${{ github.event.repository.name }}-bot"
+          git config --global user.email "bot@github.com"
           git add .
           if ! git diff --cached --quiet; then
             git commit -m "Sort Cargo.toml dependencies"
