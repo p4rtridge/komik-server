@@ -24,43 +24,43 @@ pedantic = { level = "warn" }
 rust-2018-idioms = { level = "deny" }
 
 [workspace.dependencies]
-# Workspace
+# workspace
 anyway = { path = "crates/anyway" }
-
-# http server
-axum = { version = "0.8.6" }
-
-# misc
-bytes = { version = "1.10.1" }
-clap = { version = "4.5.49", features = ["derive"] }
-
-# anyway
-color-eyre = { version = "0.6.5" }
 confik = { path = "crates/confik" }
-eyre = { version = "0.6.12" }
 jsonify = { path = "crates/jsonify" }
 komik-derive = { path = "crates/derive" }
-mime = { version = "0.3.17" }
-
-# proc-macro
-proc-macro2 = { version = "1.0.101" }
-quote = { version = "1.0.41" }
-
-# serializer
-serde = { version = "1.0.228", features = ["derive"] }
-smol_str = { version = "0.3.2", features = ["serde"] }
-sonic-rs = { version = "0.5.5" }
-syn = { version = "2.0.107", features = ["full"] }
-tempfile = { version = "3.23.0" }
 
 # allocator
 tikv-jemallocator = { version = "0.6.1", features = ["background_threads"] }
 
+# error handling
+color-eyre = { version = "0.6.5" }
+eyre = { version = "0.6.12" }
+
 # async
 tokio = { version = "1.48.0", features = ["full"] }
-toml = { version = "0.9.8" }
+
+# http server
+axum = { version = "0.8.6" }
+
+# serializer
+serde = { version = "1.0.228", features = ["derive"] }
+sonic-rs = { version = "0.5.5" }
 
 # tracing
 tracing = { version = "0.1.41" }
+
+# proc-macro
+proc-macro2 = { version = "1.0.101" }
+quote = { version = "1.0.41" }
+syn = { version = "2.0.107", features = ["full"] }
+
+# misc
+bytes = { version = "1.10.1" }
+clap = { version = "4.5.49", features = ["derive"] }
+mime = { version = "0.3.17" }
+smol_str = { version = "0.3.2", features = ["serde"] }
+tempfile = { version = "3.23.0" }
+toml = { version = "0.9.8" }
 triomphe = { version = "0.1.15" }
 typed-builder = { version = "0.22.0" }

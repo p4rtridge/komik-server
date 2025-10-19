@@ -32,7 +32,7 @@ jobs:
         run: cargo install cargo-sort
       - name: Sort crates in Cargo.toml files
         run: |
-          cargo sort --workspace
+          cargo sort --workspace --grouped
       - name: Commit sorted Cargo.toml files
         run: |
           git config --global user.name "${{ github.event.repository.name }}-bot"
