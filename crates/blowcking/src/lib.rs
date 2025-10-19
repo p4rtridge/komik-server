@@ -62,7 +62,6 @@ define_rayon_pool! {
 /// Spawn I/O-bound blowcking work (blowcking filesystem operations, blowcking network operations, etc.)
 #[inline]
 pub async fn io<F, O>(func: F) -> Result<O>
-// Return eyre::Result
 where
     F: FnOnce() -> O + Send + 'static,
     O: Send + 'static,
