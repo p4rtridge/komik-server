@@ -10,9 +10,18 @@ jobs:
   cargo-sort:
     name: Sort Cargo.toml
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
+      - name: Cache cargo-sort binary
+        id: cache-cargo-sort
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/cargo-sort
+          key: ${{ runner.os }}-cargo-sort-v1
       - name: Install cargo-sort
+        if: steps.cache-cargo-sort.outputs.cache-hit != 'true'
         run: cargo install cargo-sort
       - name: Sort dependencies in Cargo.toml files
         run: |
