@@ -1,6 +1,5 @@
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
-use std::iter;
 use syn::parse::{Parse, ParseStream};
 use syn::punctuated::Punctuated;
 use syn::spanned::Spanned;
@@ -93,9 +92,6 @@ fn expand_builder(
     let struct_name = &parsed_struct.ident;
     let inner_builder_name = format_ident!("{inner_struct_name}Builder");
 
-    let num_lifetimes = parsed_struct.generics.lifetimes().count();
-    let lifetimes = iter::repeat_n(quote!('_), num_lifetimes);
-
     let attrs = quote! {
         #[derive(::komik_derive::typed_builder::TypedBuilder)]
         #[builder(build_method(into = #struct_name))]
@@ -104,7 +100,7 @@ fn expand_builder(
 
     let impls = quote! {
         impl #struct_name {
-            pub fn builder() -> #inner_builder_name<#(#lifetimes),*> {
+            pub fn builder() -> #inner_builder_name {
                 #inner_struct_name::builder()
             }
         }
