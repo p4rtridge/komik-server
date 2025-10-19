@@ -1,16 +1,30 @@
+use crate::state;
 use axum::serve::ListenerExt;
 use tokio::net::TcpListener;
 
+mod handler;
 mod router;
 mod signal;
 
+/// Starts the Axum web server and listens for incoming connections.
+///
+/// This function sets up the application's router, binds the server to a
+/// TCP socket, and runs the server until a shutdown
+/// signal is received (e.g., Ctrl+C). It handles graceful shutdown
+/// to allow in-flight requests to complete.
+///
+/// # Arguments
+///
+/// * `service` - An instance of `state::Service` containing the application's
+///   shared state, which will be accessible to all request handlers.
+///
 /// # Errors
 ///
 /// This function will return an error if:
 /// - Binding to the address fails (e.g., if the port is already in use).
 /// - The Axum server itself encounters an unrecoverable error while running.
-pub async fn serve() -> anyway::Result<()> {
-    let router = router::create();
+pub async fn serve(service: state::Service) -> anyway::Result<()> {
+    let router = router::create(service);
     let listener = TcpListener::bind("127.0.0.1:8080").await?.tap_io(|stream| {
         if let Err(error) = stream.set_nodelay(true) {
             tracing::trace!(?error, "failed to set TCP_NODELAY for connection");

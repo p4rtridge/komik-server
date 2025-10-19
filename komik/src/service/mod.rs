@@ -1,1 +1,1 @@
-mod greet;
+pub mod greet;
