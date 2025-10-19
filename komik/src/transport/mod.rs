@@ -15,7 +15,7 @@ mod signal;
 ///
 /// # Arguments
 ///
-/// * `service` - An instance of `state::Service` containing the application's
+/// `service` - An instance of `state::Service` containing the application's
 ///   shared state, which will be accessible to all request handlers.
 ///
 /// # Errors
@@ -23,13 +23,15 @@ mod signal;
 /// This function will return an error if:
 /// - Binding to the address fails (e.g., if the port is already in use).
 /// - The Axum server itself encounters an unrecoverable error while running.
-pub async fn serve(service: state::Service) -> anyway::Result<()> {
+pub async fn serve(service: state::Service, config: confik::Config) -> anyway::Result<()> {
     let router = router::create(service);
-    let listener = TcpListener::bind("127.0.0.1:8080").await?.tap_io(|stream| {
-        if let Err(error) = stream.set_nodelay(true) {
-            tracing::trace!(?error, "failed to set TCP_NODELAY for connection");
-        }
-    });
+    let listener = TcpListener::bind(("0.0.0.0", config.server.port))
+        .await?
+        .tap_io(|stream| {
+            if let Err(error) = stream.set_nodelay(true) {
+                tracing::trace!(?error, "failed to set TCP_NODELAY for connection");
+            }
+        });
 
     axum::serve(listener, router)
         .with_graceful_shutdown(signal::shutdown_signal())

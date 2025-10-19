@@ -7,14 +7,15 @@ license.workspace = true
 
 [dependencies]
 anyway.workspace = true
-komik-derive.workspace = true
-
-tikv-jemallocator.workspace = true
+axum.workspace = true
+clap.workspace = true
 color-eyre.workspace = true
+confik.workspace = true
+komik-derive.workspace = true
+tikv-jemallocator.workspace = true
+tokio.workspace = true
 tracing.workspace = true
 triomphe.workspace = true
-tokio.workspace = true
-axum.workspace = true
 
 [lints]
 workspace = true
