@@ -1,4 +1,4 @@
-name: Sort dependencies
+name: Sort crates
 on:
   push:
     branches:
@@ -30,7 +30,7 @@ jobs:
       - name: Install cargo-sort
         if: steps.cache-cargo-sort.outputs.cache-hit != 'true'
         run: cargo install cargo-sort
-      - name: Sort dependencies in Cargo.toml files
+      - name: Sort crates in Cargo.toml files
         run: |
           cargo sort --workspace
       - name: Commit sorted Cargo.toml files
@@ -39,7 +39,7 @@ jobs:
           git config --global user.email "bot@github.com"
           git add .
           if ! git diff --cached --quiet; then
-            git commit -m "Sort Cargo.toml dependencies"
+            git commit -m "Sort Cargo.toml crates"
             git push origin main
           else
             echo "No changes to commit"
