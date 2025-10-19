@@ -446,6 +446,7 @@ dependencies = [
  "tikv-jemallocator",
  "tokio",
  "tracing",
+ "triomphe",
 ]
 
 [[package]]
