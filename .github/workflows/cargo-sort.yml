@@ -21,7 +21,6 @@ jobs:
       - uses: actions/checkout@v5
         with:
           token: ${{ steps.bot-token.outputs.token }}
-          persist-credentials: false
       - name: Cache cargo-sort binary
         id: cache-cargo-sort
         uses: actions/cache@v4
