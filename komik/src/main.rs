@@ -29,6 +29,7 @@ fn main() -> anyway::Result<()> {
 async fn boot() -> anyway::Result<()> {
     let args = Args::parse();
     let config = Config::load(args.config).await?;
+    obsuckervability::init(&config.server)?;
 
     let service = komik::init_service()?;
     komik::transport::serve(service, config).await?;
