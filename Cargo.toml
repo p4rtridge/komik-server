@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com", ]
+authors = ["anhduc130703@gmail.com",]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -33,8 +33,8 @@ blowcking = { path = "crates/blowcking" }
 confik = { path = "crates/confik" }
 db = { path = "crates/db" }
 jsonify = { path = "crates/jsonify" }
-obsuckervability = { path = "crates/obsuckervability" }
 komik-derive = { path = "crates/derive" }
+obsuckervability = { path = "crates/obsuckervability" }
 
 # allocator
 tikv-jemallocator = { version = "0.6.1", features = ["background_threads"] }
