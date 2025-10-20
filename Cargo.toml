@@ -8,12 +8,12 @@ members = [
     "crates/derive",
     "crates/derive/impl",
     "crates/jsonify",
-    "crates/observability",
+    "crates/obsuckervability",
     "komik",
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com",]
+authors = ["anhduc130703@gmail.com", ]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -33,6 +33,7 @@ blowcking = { path = "crates/blowcking" }
 confik = { path = "crates/confik" }
 db = { path = "crates/db" }
 jsonify = { path = "crates/jsonify" }
+obsuckervability = { path = "crates/obsuckervability" }
 komik-derive = { path = "crates/derive" }
 
 # allocator
@@ -60,7 +61,7 @@ sonic-rs = { version = "0.5.5" }
 
 # tracing
 tracing = { version = "0.1.41" }
-tracing-subscriber = { version = "0.3.20" }
+tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
 
 # proc-macro
 proc-macro2 = { version = "1.0.101" }

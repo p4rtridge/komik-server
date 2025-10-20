@@ -1,11 +1,15 @@
 [package]
-name = "observability"
+name = "obsuckervability"
 authors.workspace = true
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 
 [dependencies]
+eyre.workspace = true
+confik.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true
