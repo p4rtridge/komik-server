@@ -1,5 +1,13 @@
 name: Sort crates
+
 on:
+  workflow_run:
+    workflows:
+      - "Security audit"
+      - "Unused dependencies"
+      - "Rust check"
+    types:
+      - completed
   push:
     branches:
       - main
