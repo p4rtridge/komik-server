@@ -1,4 +1,5 @@
 name: Security audit
+
 on:
   pull_request:
   push:
@@ -10,7 +11,7 @@ on:
 jobs:
   security-audit:
     name: Security audit
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: rustsec/audit-check@v2
