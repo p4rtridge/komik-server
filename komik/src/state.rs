@@ -1,4 +1,3 @@
-use crate::service;
 use std::ops::Deref;
 use triomphe::Arc;
 
@@ -16,14 +15,14 @@ macro_rules! impl_from_ref {
 }
 
 pub struct ServiceInner {
-    pub greet: service::greet::GreetService,
+    pub greet: komik_service::greet::GreetService,
 }
 
 #[derive(Clone)]
 pub struct Service(Arc<ServiceInner>);
 
 impl_from_ref!(Service; [
-    service::greet::GreetService => |input: &Service| input.greet.clone()
+    komik_service::greet::GreetService => |input: &Service| input.greet.clone()
 ]);
 
 impl Deref for Service {

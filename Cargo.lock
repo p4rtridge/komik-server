@@ -894,11 +894,10 @@ dependencies = [
  "clap",
  "color-eyre",
  "komik-anyway",
- "komik-blocking",
  "komik-config",
  "komik-db",
- "komik-derive",
  "komik-observability",
+ "komik-service",
  "tikv-jemallocator",
  "tokio",
  "tracing",
@@ -986,6 +985,15 @@ dependencies = [
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "komik-service"
+version = "0.1.0"
+dependencies = [
+ "komik-blocking",
+ "komik-derive",
+ "tracing",
 ]
 
 [[package]]
