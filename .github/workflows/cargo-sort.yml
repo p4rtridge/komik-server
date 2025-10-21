@@ -4,6 +4,7 @@ on:
   workflow_run:
     workflows: [ "Security audit", "Unused dependencies", "Rust check" ]
     types: [ completed ]
+    branches: [ main ]
 
 jobs:
   cargo-sort:
