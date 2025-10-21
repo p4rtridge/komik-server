@@ -10,6 +10,7 @@ komik-config.workspace = true
 
 eyre.workspace = true
 opentelemetry.workspace = true
+opentelemetry-appender-tracing.workspace = true
 opentelemetry-otlp.workspace = true
 opentelemetry_sdk.workspace = true
 tracing.workspace = true
