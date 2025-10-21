@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com",]
+authors = ["anhduc130703@gmail.com", ]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -60,9 +60,10 @@ serde = { version = "1.0.228", features = ["derive"] }
 sonic-rs = { version = "0.5.5" }
 
 # tracing
-opentelemetry = { version = "0.31.0", default-features = false, features = ["trace"] }
-opentelemetry-otlp = { version = "0.31.0", default-features = false, features = ["grpc-tonic", "trace"] }
-opentelemetry_sdk = { version = "0.31.0", default-features = false, features = ["rt-tokio"] }
+opentelemetry = { version = "0.31.0", default-features = false, features = ["trace", "logs"] }
+opentelemetry-appender-tracing = { version = "0.31.1" }
+opentelemetry-otlp = { version = "0.31.0", default-features = false, features = ["grpc-tonic", "trace", "logs"] }
+opentelemetry_sdk = { version = "0.31.0", default-features = false, features = ["rt-tokio", "logs"] }
 tracing = { version = "0.1.41" }
 tracing-opentelemetry = { version = "0.32.0", default-features = false }
 tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
