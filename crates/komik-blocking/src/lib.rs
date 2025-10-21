@@ -11,15 +11,20 @@ where
 {
     let (sender, receiver) = oneshot::channel();
 
+    let parent_span = tracing::Span::current();
+
     pool.spawn(move || {
-        let _span =
-            tracing::info_span!("rayon-worker", id = %rayon::current_thread_index().unwrap());
+        parent_span.in_scope(|| {
+            let _span =
+                tracing::info_span!("rayon-worker", id = %rayon::current_thread_index().unwrap())
+                    .entered();
 
-        let out = func();
+            let out = func();
 
-        if sender.send(out).is_err() {
-            tracing::debug!("Failed to send back value from rayon threadpool");
-        }
+            if sender.send(out).is_err() {
+                tracing::debug!("Failed to send back value from rayon threadpool");
+            }
+        });
     });
 
     receiver

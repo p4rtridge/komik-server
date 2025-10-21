@@ -1,5 +1,3 @@
-use anyway::{Error, Result};
-use confik::database::Config as DatabaseConfig;
 use diesel::Connection;
 use diesel_async::{
     async_connection_wrapper::AsyncConnectionWrapper,
@@ -7,6 +5,8 @@ use diesel_async::{
     AsyncPgConnection,
 };
 use diesel_migrations::{embed_migrations, EmbeddedMigrations, MigrationHarness};
+use komik_anyway::{Error, Result};
+use komik_config::database::Config as DatabaseConfig;
 
 pub type PgPool = Pool<AsyncPgConnection>;
 
@@ -23,13 +23,13 @@ pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
 ///
 /// # Returns
 ///
-/// `anyway::Result<PgPool>` - A result containing the connection pool or an error.
+/// `komik_anyway::Result<PgPool>` - A result containing the connection pool or an error.
 ///
 /// # Errors
 ///
 /// This function will return an error if the connection to the database fails.
 pub async fn connect(config: &DatabaseConfig) -> Result<PgPool> {
-    blowcking::io({
+    komik_blocking::io({
         let conn_str = config.url.clone();
 
         move || {

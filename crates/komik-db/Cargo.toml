@@ -1,14 +1,15 @@
 [package]
-name = "db"
+name = "komik-db"
 authors.workspace = true
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 
 [dependencies]
-anyway.workspace = true
-blowcking.workspace = true
-confik.workspace = true
+komik-config.workspace = true
+komik-blocking.workspace = true
+komik-anyway.workspace = true
+
 diesel.workspace = true
 diesel-async.workspace = true
 diesel_migrations.workspace = true

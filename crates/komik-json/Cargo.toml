@@ -1,5 +1,5 @@
 [package]
-name = "anyway"
+name = "komik-json"
 authors.workspace = true
 edition.workspace = true
 version.workspace = true
@@ -7,10 +7,14 @@ license.workspace = true
 
 [dependencies]
 axum.workspace = true
-eyre.workspace = true
-jsonify.workspace = true
+bytes.workspace = true
+mime.workspace = true
 serde.workspace = true
+sonic-rs.workspace = true
 tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
 
 [lints]
 workspace = true

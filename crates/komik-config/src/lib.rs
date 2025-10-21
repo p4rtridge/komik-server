@@ -3,6 +3,7 @@ use serde::Deserialize;
 use tokio::fs;
 
 pub mod database;
+pub mod open_telemetry;
 pub mod server;
 
 #[derive(Deserialize)]
@@ -10,6 +11,7 @@ pub mod server;
 pub struct Config {
     pub database: database::Config,
     pub server: server::Config,
+    pub open_telemetry: Option<open_telemetry::Config>,
 }
 
 impl Config {
@@ -44,19 +46,27 @@ mod tests {
         let mut temp_file = NamedTempFile::new()?;
         let config_content = r#"
             [server]
+            name = "komik-server"
             port = 8080
+            log-level = "info"
 
             [database]
-            url = "postgres://user:password@localhost/db"
+            url = "postgres://user:password@localhost/komik-db"
             max-connections = 10
         "#;
 
         temp_file.write_all(config_content.as_bytes())?;
         let config = Config::load(temp_file.path()).await?;
-        assert_eq!(config.database.url, "postgres://user:password@localhost/db");
+        assert_eq!(
+            config.database.url,
+            "postgres://user:password@localhost/komik-db"
+        );
         assert_eq!(config.database.max_connections, 10);
         assert_eq!(config.server.port, 8080);
-        
+        assert_eq!(config.server.name, "komik-server");
+        assert_eq!(config.server.log_level.unwrap(), "info");
+        assert!(config.open_telemetry.is_none());
+
         Ok(())
     }
 }

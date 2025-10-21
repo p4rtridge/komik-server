@@ -6,13 +6,16 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
-anyway.workspace = true
+komik-anyway.workspace = true
+komik-blocking.workspace = true
+komik-config.workspace = true
+komik-derive.workspace = true
+komik-db.workspace = true
+komik-observability.workspace = true
+
 axum.workspace = true
 clap.workspace = true
 color-eyre.workspace = true
-confik.workspace = true
-komik-derive.workspace = true
-obsuckervability.workspace = true
 tikv-jemallocator.workspace = true
 tokio.workspace = true
 tracing.workspace = true

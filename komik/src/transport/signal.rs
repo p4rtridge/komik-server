@@ -19,5 +19,5 @@ pub async fn shutdown_signal() {
         () = unix_signal => {}
     }
 
-    tracing::info!("signal received, shutting down");
+    tracing::info!("Signal received, shutting down");
 }

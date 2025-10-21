@@ -1,15 +1,20 @@
 [package]
-name = "obsuckervability"
+name = "komik-observability"
 authors.workspace = true
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 
 [dependencies]
-confik.workspace = true
+komik-config.workspace = true
+
 eyre.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+tracing-opentelemetry.workspace = true
+opentelemetry.workspace = true
+opentelemetry_sdk.workspace = true
+opentelemetry-otlp.workspace = true
 
 [lints]
 workspace = true

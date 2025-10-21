@@ -1,5 +1,6 @@
 use crate::state;
 use axum::serve::ListenerExt;
+use komik_anyway::Result;
 use tokio::net::TcpListener;
 
 mod handler;
@@ -23,7 +24,7 @@ mod signal;
 /// This function will return an error if:
 /// - Binding to the address fails (e.g., if the port is already in use).
 /// - The Axum server itself encounters an unrecoverable error while running.
-pub async fn serve(service: state::Service, config: confik::Config) -> anyway::Result<()> {
+pub async fn serve(service: state::Service, config: komik_config::Config) -> Result<()> {
     let router = router::create(service);
     let listener = TcpListener::bind(("0.0.0.0", config.server.port))
         .await?

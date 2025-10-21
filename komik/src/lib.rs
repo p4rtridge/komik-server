@@ -1,3 +1,4 @@
+use komik_anyway::Result;
 use state::{Service, ServiceInner};
 
 pub mod service;
@@ -23,7 +24,7 @@ pub mod transport;
 ///     eprintln!("Failed to initialize services: {:?}", e);
 /// }
 /// ```
-pub fn init_service() -> anyway::Result<Service> {
+pub fn init_service() -> Result<Service> {
     let greet_service = service::greet::GreetService::builder().build();
 
     Ok(ServiceInner {
