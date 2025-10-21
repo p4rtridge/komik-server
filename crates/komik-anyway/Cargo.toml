@@ -1,14 +1,16 @@
 [package]
-name = "blowcking"
+name = "komik-anyway"
 authors.workspace = true
 edition.workspace = true
 version.workspace = true
 license.workspace = true
 
 [dependencies]
+komik-json.workspace = true
+
+axum.workspace = true
 eyre.workspace = true
-rayon.workspace = true
-tokio.workspace = true
+serde.workspace = true
 tracing.workspace = true
 
 [lints]

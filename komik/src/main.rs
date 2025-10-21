@@ -1,5 +1,6 @@
 use clap::Parser;
-use confik::Config;
+use komik_anyway::Result;
+use komik_config::Config;
 use std::path::PathBuf;
 use tikv_jemallocator::Jemalloc;
 
@@ -15,7 +16,7 @@ struct Args {
     config: PathBuf,
 }
 
-fn main() -> anyway::Result<()> {
+fn main() -> Result<()> {
     color_eyre::install()?;
 
     let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -26,10 +27,13 @@ fn main() -> anyway::Result<()> {
     runtime.block_on(boot())
 }
 
-async fn boot() -> anyway::Result<()> {
+async fn boot() -> Result<()> {
     let args = Args::parse();
     let config = Config::load(args.config).await?;
-    obsuckervability::init(&config.server)?;
+
+    komik_observability::init(&config)?;
+
+    let _conn = komik_db::connect(&config.database).await?;
 
     let service = komik::init_service()?;
     komik::transport::serve(service, config).await?;

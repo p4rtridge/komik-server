@@ -1,19 +1,19 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/anyway",
-    "crates/blowcking",
-    "crates/confik",
-    "crates/db",
-    "crates/derive",
-    "crates/derive/impl",
-    "crates/jsonify",
-    "crates/obsuckervability",
+    "crates/komik-anyway",
+    "crates/komik-blocking",
+    "crates/komik-config",
+    "crates/komik-db",
+    "crates/komik-derive",
+    "crates/komik-derive/impl",
+    "crates/komik-json",
+    "crates/komik-observability",
     "komik",
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com",]
+authors = ["anhduc130703@gmail.com", ]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -28,13 +28,13 @@ rust-2018-idioms = { level = "deny" }
 
 [workspace.dependencies]
 # workspace
-anyway = { path = "crates/anyway" }
-blowcking = { path = "crates/blowcking" }
-confik = { path = "crates/confik" }
-db = { path = "crates/db" }
-jsonify = { path = "crates/jsonify" }
-komik-derive = { path = "crates/derive" }
-obsuckervability = { path = "crates/obsuckervability" }
+komik-anyway = { path = "crates/komik-anyway" }
+komik-blocking = { path = "crates/komik-blocking" }
+komik-config = { path = "crates/komik-config" }
+komik-db = { path = "crates/komik-db" }
+komik-json = { path = "crates/komik-json" }
+komik-derive = { path = "crates/komik-derive" }
+komik-observability = { path = "crates/komik-observability" }
 
 # allocator
 tikv-jemallocator = { version = "0.6.1", features = ["background_threads"] }
@@ -62,6 +62,10 @@ sonic-rs = { version = "0.5.5" }
 # tracing
 tracing = { version = "0.1.41" }
 tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
+tracing-opentelemetry = { version = "0.32.0", default-features = false }
+opentelemetry = { version = "0.31.0", default-features = false, features = ["trace"] }
+opentelemetry_sdk = { version = "0.31.0", default-features = false, features = ["rt-tokio"] }
+opentelemetry-otlp = { version = "0.31.0", default-features = false, features = ["grpc-tonic", "trace"] }
 
 # proc-macro
 proc-macro2 = { version = "1.0.101" }
@@ -70,10 +74,10 @@ syn = { version = "2.0.107", features = ["full"] }
 
 # misc
 bytes = { version = "1.10.1" }
-clap = { version = "4.5.49", features = ["derive"] }
+clap = { version = "4.5.50", features = ["derive"] }
 mime = { version = "0.3.17" }
 smol_str = { version = "0.3.2", features = ["serde"] }
 tempfile = { version = "3.23.0" }
 toml = { version = "0.9.8" }
 triomphe = { version = "0.1.15" }
-typed-builder = { version = "0.22.0" }
+typed-builder = { version = "0.23.0" }

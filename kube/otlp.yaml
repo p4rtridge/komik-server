@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otlp-deployment
+  labels:
+    app: otlp-collector
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: otlp-collector
+  template:
+    metadata:
+      labels:
+        app: otlp-collector
+    spec:
+      containers:
+        - name: otlp-collector
+          image:
+            docker.io/grafana/otel-lgtm:0.11.11
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 4317
+              protocol: TCP
+            - containerPort: 3000
+              protocol: TCP
+          env:
+            - name: GF_SERVER_HTTP_PORT
+              value: "5050"
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: "grpc"
+            - name: ENABLE_LOGS_PYROSCOPE
+              value: "false"
+          volumeMounts:
+            - name: otlp-storage
+              mountPath: /data
+      volumes:
+        - name: otlp-storage
+          persistentVolumeClaim:
+            claimName: otlp-pvc
+      restartPolicy: Always
+      
