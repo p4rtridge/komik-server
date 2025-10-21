@@ -6,8 +6,8 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
-komik-derive.workspace = true
 komik-blocking.workspace = true
+komik-derive.workspace = true
 
 tracing.workspace = true
 
