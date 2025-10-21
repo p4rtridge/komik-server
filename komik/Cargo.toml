@@ -7,11 +7,10 @@ license.workspace = true
 
 [dependencies]
 komik-anyway.workspace = true
-komik-blocking.workspace = true
 komik-config.workspace = true
 komik-db.workspace = true
-komik-derive.workspace = true
 komik-observability.workspace = true
+komik-service.workspace = true
 
 axum.workspace = true
 clap.workspace = true

@@ -32,7 +32,7 @@ impl ErrorResponse {
 
 impl IntoResponse for Error {
     fn into_response(self) -> Response {
-        tracing::debug!(error = ?self.error());
+        tracing::debug!(error = ?self.error(), "An error occurred while processing request");
 
         dispatch_response!(self.ty, self.to_string(); {
             ErrorType::BadRequest => StatusCode::BAD_REQUEST,

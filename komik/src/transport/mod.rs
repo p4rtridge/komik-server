@@ -30,7 +30,7 @@ pub async fn serve(service: state::Service, config: komik_config::Config) -> Res
         .await?
         .tap_io(|stream| {
             if let Err(error) = stream.set_nodelay(true) {
-                tracing::trace!(?error, "failed to set TCP_NODELAY for connection");
+                tracing::trace!(?error, "Failed to set TCP_NODELAY for connection");
             }
         });
 

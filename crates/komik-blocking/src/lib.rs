@@ -4,27 +4,24 @@ use rayon::ThreadPool;
 use tokio::sync::oneshot;
 
 #[inline]
-async fn run_blocking<F, O>(pool: &ThreadPool, func: F) -> Result<O>
+async fn run_blocking<F, O>(pool: &ThreadPool, func: F, span: tracing::Span) -> Result<O>
 where
     F: FnOnce() -> O + Send + 'static,
     O: Send + 'static,
 {
     let (sender, receiver) = oneshot::channel();
 
-    let parent_span = tracing::Span::current();
-
     pool.spawn(move || {
-        parent_span.in_scope(|| {
-            let _span =
-                tracing::info_span!("rayon-worker", id = %rayon::current_thread_index().unwrap())
-                    .entered();
+        let _parent_span = span.entered();
+        let _span =
+            tracing::info_span!("rayon-worker", id = %rayon::current_thread_index().unwrap())
+                .entered();
 
-            let out = func();
+        let out = func();
 
-            if sender.send(out).is_err() {
-                tracing::debug!("Failed to send back value from rayon threadpool");
-            }
-        });
+        if sender.send(out).is_err() {
+            tracing::debug!("Failed to send back value from rayon threadpool");
+        }
     });
 
     receiver
@@ -33,9 +30,10 @@ where
 }
 
 macro_rules! define_rayon_pool {
-    (name: $name:ident, description: $description:literal) => {
+    (name: $name:ident, span_name: $span_name:literal, description: $description:literal) => {
         #[inline]
         #[doc = $description]
+        #[tracing::instrument(name = $span_name, skip_all)]
         pub async fn $name<F, O>(func: F) -> Result<O>
         where
             F: FnOnce() -> O + Send + 'static,
@@ -49,18 +47,22 @@ macro_rules! define_rayon_pool {
                     .expect("Failed to build rayon threadpool")
             });
 
-            $crate::run_blocking(&POOL, func).await
+            let span = tracing::Span::current();
+
+            $crate::run_blocking(&POOL, func, span).await
         }
     };
 }
 
 define_rayon_pool! {
     name: cpu,
+    span_name: "cpu_pooler",
     description: "Spawn general-purpose CPU bound work (image conversion, compression, etc.)"
 }
 
 define_rayon_pool! {
     name: crypto,
+    span_name: "crypto_pooler",
     description: "Spawn cryptography-related work (signature creation/verification, password hashing, etc)"
 }
 

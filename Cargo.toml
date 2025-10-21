@@ -9,11 +9,12 @@ members = [
     "crates/komik-derive/impl",
     "crates/komik-json",
     "crates/komik-observability",
+    "crates/komik-service",
     "komik",
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com",]
+authors = ["anhduc130703@gmail.com", ]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -35,6 +36,7 @@ komik-db = { path = "crates/komik-db" }
 komik-derive = { path = "crates/komik-derive" }
 komik-json = { path = "crates/komik-json" }
 komik-observability = { path = "crates/komik-observability" }
+komik-service = { path = "crates/komik-service" }
 
 # allocator
 tikv-jemallocator = { version = "0.6.1", features = ["background_threads"] }

@@ -1,7 +1,6 @@
 use komik_anyway::Result;
 use state::{Service, ServiceInner};
 
-pub mod service;
 pub mod state;
 pub mod transport;
 
@@ -25,7 +24,7 @@ pub mod transport;
 /// }
 /// ```
 pub fn init_service() -> Result<Service> {
-    let greet_service = service::greet::GreetService::builder().build();
+    let greet_service = komik_service::greet::GreetService::builder().build();
 
     Ok(ServiceInner {
         greet: greet_service,
