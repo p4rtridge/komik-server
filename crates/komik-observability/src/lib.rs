@@ -51,15 +51,15 @@ pub fn init(config: &Config) -> Result<()> {
             .with_resource(resource)
             .build();
 
-        init_tracer(tracer, logger, config)?;
+        init_tracer(tracer, &logger, config)?;
     } else {
-        init_tracer(NoopTracer::new(), NoopLoggerProvider::new(), config)?;
+        init_tracer(NoopTracer::new(), &NoopLoggerProvider::new(), config)?;
     }
 
     Ok(())
 }
 
-fn init_tracer<T, L>(tracer: T, logger: L, config: &Config) -> Result<()>
+fn init_tracer<T, L>(tracer: T, logger: &L, config: &Config) -> Result<()>
 where
     T: Tracer + Send + Sync + 'static,
     T::Span: Send + Sync,
@@ -74,7 +74,7 @@ where
     let subscriber = Registry::default()
         .with(env_filter)
         .with(OpenTelemetryLayer::new(tracer))
-        .with(OpenTelemetryTracingBridge::new(&logger))
+        .with(OpenTelemetryTracingBridge::new(logger))
         .with(tracing_subscriber::fmt::layer());
 
     tracing::subscriber::set_global_default(subscriber)
