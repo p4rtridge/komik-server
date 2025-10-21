@@ -9,8 +9,8 @@ license.workspace = true
 komik-anyway.workspace = true
 komik-blocking.workspace = true
 komik-config.workspace = true
-komik-derive.workspace = true
 komik-db.workspace = true
+komik-derive.workspace = true
 komik-observability.workspace = true
 
 axum.workspace = true

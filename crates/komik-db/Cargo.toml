@@ -6,9 +6,9 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
-komik-config.workspace = true
-komik-blocking.workspace = true
 komik-anyway.workspace = true
+komik-blocking.workspace = true
+komik-config.workspace = true
 
 diesel.workspace = true
 diesel-async.workspace = true

@@ -13,7 +13,7 @@ members = [
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com", ]
+authors = ["anhduc130703@gmail.com",]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -32,8 +32,8 @@ komik-anyway = { path = "crates/komik-anyway" }
 komik-blocking = { path = "crates/komik-blocking" }
 komik-config = { path = "crates/komik-config" }
 komik-db = { path = "crates/komik-db" }
-komik-json = { path = "crates/komik-json" }
 komik-derive = { path = "crates/komik-derive" }
+komik-json = { path = "crates/komik-json" }
 komik-observability = { path = "crates/komik-observability" }
 
 # allocator
@@ -60,12 +60,12 @@ serde = { version = "1.0.228", features = ["derive"] }
 sonic-rs = { version = "0.5.5" }
 
 # tracing
-tracing = { version = "0.1.41" }
-tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
-tracing-opentelemetry = { version = "0.32.0", default-features = false }
 opentelemetry = { version = "0.31.0", default-features = false, features = ["trace"] }
-opentelemetry_sdk = { version = "0.31.0", default-features = false, features = ["rt-tokio"] }
 opentelemetry-otlp = { version = "0.31.0", default-features = false, features = ["grpc-tonic", "trace"] }
+opentelemetry_sdk = { version = "0.31.0", default-features = false, features = ["rt-tokio"] }
+tracing = { version = "0.1.41" }
+tracing-opentelemetry = { version = "0.32.0", default-features = false }
+tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
 
 # proc-macro
 proc-macro2 = { version = "1.0.101" }
