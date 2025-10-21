@@ -36,9 +36,16 @@ pub async fn connect(config: &DatabaseConfig) -> Result<PgPool> {
             let mut migration_conn =
                 AsyncConnectionWrapper::<AsyncPgConnection>::establish(conn_str.as_str())?;
 
-            migration_conn
-                .run_pending_migrations(MIGRATIONS)
-                .map_err(Error::msg)?;
+            if migration_conn
+                .has_pending_migration(MIGRATIONS)
+                .map_err(Error::msg)?
+            {
+                tracing::info!("Applying database migrations...");
+
+                migration_conn
+                    .run_pending_migrations(MIGRATIONS)
+                    .map_err(Error::msg)?;
+            }
 
             Ok::<_, Error>(())
         }
