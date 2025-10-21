@@ -1,16 +1,16 @@
 name: Sort crates
 
 on:
-  workflow_run:
-    workflows: [ "Security audit", "Unused dependencies", "Rust check" ]
-    types: [ completed ]
-    branches: [ main ]
+  push:
+    branches:
+      - main
+    paths:
+      - "**/Cargo.toml"
 
 jobs:
   cargo-sort:
     name: Sort Cargo.toml
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion == 'success'
     permissions:
       contents: write
     steps:
