@@ -1,4 +1,3 @@
-#![allow(clippy::missing_errors_doc)]
 use eyre::{Result, WrapErr};
 use rayon::ThreadPool;
 use tokio::sync::oneshot;
@@ -34,6 +33,18 @@ macro_rules! define_rayon_pool {
     (name: $name:ident, span_name: $span_name:literal, description: $description:literal) => {
         #[tracing::instrument(name = $span_name, skip_all)]
         #[doc = $description]
+        ///
+        /// # Errors
+        ///
+        /// This function will return an `Err` if the provided closure (`func`) returns
+        /// an error or if there is an issue communicating the result back while executing
+        /// on the thread pool.
+        ///
+        /// # Panics
+        ///
+        /// This function will panic if it fails to build the global rayon
+        /// thread pool. This initialization only happens once, on the first
+        /// time this function is called.
         #[inline]
         pub async fn $name<F, O>(func: F) -> Result<O>
         where
@@ -66,6 +77,11 @@ define_rayon_pool! {
 }
 
 /// Spawn I/O-bound blocking work (blocking filesystem operations, blocking network operations, etc.)
+///
+/// # Errors
+///
+/// This function will return an `Err` if the provided closure (`func`) 
+/// returns an error.
 #[inline]
 pub async fn io<F, O>(func: F) -> Result<O>
 where

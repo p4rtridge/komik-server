@@ -35,6 +35,7 @@ pub async fn serve(service: state::Service, config: komik_config::Config) -> Res
         });
 
     tracing::info!("Serving on port {}", config.server.port);
+    drop(config);
 
     axum::serve(listener, router)
         .with_graceful_shutdown(signal::shutdown_signal())
