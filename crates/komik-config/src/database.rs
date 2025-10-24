@@ -1,5 +1,3 @@
-#![allow(clippy::struct_field_names)]
-
 use serde::Deserialize;
 use smol_str::SmolStr;
 

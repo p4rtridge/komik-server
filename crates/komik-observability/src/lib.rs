@@ -10,6 +10,23 @@ use opentelemetry_sdk::{trace::Sampler, Resource};
 use tracing_opentelemetry::OpenTelemetryLayer;
 use tracing_subscriber::{filter::LevelFilter, layer::SubscriberExt, Registry};
 
+pub struct OtelGuard {
+    tracer: opentelemetry_sdk::trace::SdkTracerProvider,
+    logger: opentelemetry_sdk::logs::SdkLoggerProvider,
+}
+
+impl Drop for OtelGuard {
+    fn drop(&mut self) {
+        if let Err(e) = self.tracer.shutdown() {
+            eprintln!("Failed to shut down gracefully tracer: {e:?}");
+        }
+
+        if let Err(e) = self.logger.shutdown() {
+            eprintln!("Failed to shut down gracefully logger: {e:?}");
+        }
+    }
+}
+
 /// Initialize observability components such as tracing.
 ///
 /// # Arguments
@@ -20,30 +37,32 @@ use tracing_subscriber::{filter::LevelFilter, layer::SubscriberExt, Registry};
 /// Returns an error if the initialization fails.
 /// # Returns
 ///
-/// `Result<()>` - Ok if initialization is successful, otherwise an error.
-pub fn init(config: &Config) -> Result<()> {
-    if let Some(ref otel_config) = config.open_telemetry {
-        let service_name: &'static str = config.server.name.to_string().leak();
+/// `Result<Option<OtelGuard>>` - Ok if initialization is successful, otherwise an error.
+pub fn init(config: &Config) -> Result<Option<OtelGuard>> {
+    let guard = if let Some(ref otel_config) = config.open_telemetry {
+        let service_name = config.server.name.to_string();
+        let exporter_endpoint = otel_config.exporter_endpoint.as_str();
 
-        let resource = Resource::builder().with_service_name(service_name).build();
+        let resource = Resource::builder()
+            .with_service_name(service_name.clone())
+            .build();
 
-        let trace_exporter = opentelemetry_otlp::SpanExporter::builder()
+        let tracer_exporter = opentelemetry_otlp::SpanExporter::builder()
             .with_tonic()
-            .with_endpoint(otel_config.exporter_endpoint.as_str())
+            .with_endpoint(exporter_endpoint)
             .build()?;
-        
+
         let tracer = opentelemetry_sdk::trace::SdkTracerProvider::builder()
             .with_sampler(Sampler::ParentBased(Box::new(Sampler::TraceIdRatioBased(
                 otel_config.tracing_sample_rate,
             ))))
-            .with_batch_exporter(trace_exporter)
+            .with_batch_exporter(tracer_exporter)
             .with_resource(resource.clone())
-            .build()
-            .tracer(service_name);
+            .build();
 
         let log_exporter = opentelemetry_otlp::LogExporter::builder()
             .with_tonic()
-            .with_endpoint(otel_config.exporter_endpoint.as_str())
+            .with_endpoint(exporter_endpoint)
             .build()?;
 
         let logger = opentelemetry_sdk::logs::SdkLoggerProvider::builder()
@@ -51,12 +70,14 @@ pub fn init(config: &Config) -> Result<()> {
             .with_resource(resource)
             .build();
 
-        init_tracer(tracer, &logger, config)?;
+        init_tracer(tracer.tracer(service_name), &logger, config)?;
+        Some(OtelGuard { tracer, logger })
     } else {
         init_tracer(NoopTracer::new(), &NoopLoggerProvider::new(), config)?;
-    }
+        None
+    };
 
-    Ok(())
+    Ok(guard)
 }
 
 fn init_tracer<T, L>(tracer: T, logger: &L, config: &Config) -> Result<()>

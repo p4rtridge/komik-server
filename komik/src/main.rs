@@ -17,8 +17,6 @@ struct Args {
 }
 
 fn main() -> Result<()> {
-    color_eyre::install()?;
-
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .thread_stack_size(4 * 1024 * 1024)
@@ -31,8 +29,7 @@ async fn boot() -> Result<()> {
     let args = Args::parse();
     let config = Config::load(args.config).await?;
 
-    komik_observability::init(&config)?;
-
+    let _guard = komik_observability::init(&config)?;
     let _conn = komik_db::connect(&config.database).await?;
 
     let service = komik::init_service()?;
