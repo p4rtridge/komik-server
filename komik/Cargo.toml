@@ -14,7 +14,6 @@ komik-service.workspace = true
 
 axum.workspace = true
 clap.workspace = true
-color-eyre.workspace = true
 tikv-jemallocator.workspace = true
 tokio.workspace = true
 tracing.workspace = true
