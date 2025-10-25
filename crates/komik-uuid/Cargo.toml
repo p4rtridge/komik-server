@@ -6,9 +6,9 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
+diesel.workspace = true
 eyre.workspace = true
 serde.workspace = true
-diesel.workspace = true
 uuid.workspace = true
 uuid-simd.workspace = true
 
