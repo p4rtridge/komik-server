@@ -1,15 +1,17 @@
 use crate::schema;
 use diesel::{Identifiable, Queryable, Selectable};
 use komik_uuid::Uuid;
+use serde::{Deserialize, Serialize};
 use time::PrimitiveDateTime;
 
-#[derive(Identifiable, Queryable, Selectable)]
+#[derive(Identifiable, Queryable, Selectable, Serialize, Deserialize)]
 #[diesel(check_for_backend(diesel::pg::Pg))]
 #[diesel(table_name = schema::users)]
 pub struct User {
     pub id: Uuid,
     pub username: String,
     pub email: String,
+    #[serde(skip_serializing)]
     pub password: Option<String>,
     pub is_email_confirmed: bool,
     pub confirmation_token: Option<String>,
