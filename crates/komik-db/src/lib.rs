@@ -8,8 +8,13 @@ use diesel_migrations::{embed_migrations, EmbeddedMigrations, MigrationHarness};
 use komik_anyway::{Error, Result};
 use komik_config::database::Config as DatabaseConfig;
 
+pub use diesel;
+pub use diesel_async;
+
 pub type PgPool = Pool<AsyncPgConnection>;
 
+pub mod model;
+pub mod pool;
 pub mod schema;
 
 pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
