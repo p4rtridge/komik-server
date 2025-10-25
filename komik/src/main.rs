@@ -28,11 +28,11 @@ fn main() -> Result<()> {
 async fn boot() -> Result<()> {
     let args = Args::parse();
     let config = Config::load(args.config).await?;
-
     let _guard = komik_observability::init(&config)?;
-    let _conn = komik_db::connect(&config.database).await?;
 
-    let service = komik::init_service()?;
+    let db_conn = komik_db::connect(&config.database).await?;
+
+    let service = komik::init_service(db_conn)?;
     komik::transport::serve(service, config).await?;
 
     Ok(())

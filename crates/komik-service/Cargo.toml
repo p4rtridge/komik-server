@@ -6,7 +6,9 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
+komik-anyway.workspace = true
 komik-derive.workspace = true
+komik-db.workspace = true
 
 tracing.workspace = true
 

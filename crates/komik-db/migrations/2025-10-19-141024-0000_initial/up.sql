@@ -17,15 +17,20 @@ CREATE COLLATION komik.ignore_accent_case (
 
 CREATE TABLE users
 (
-    id                 UUID PRIMARY KEY,
+    id                      UUID         PRIMARY KEY,
 
     -- Use special collation to ignore case and accent differences
-    username           TEXT        NOT NULL COLLATE komik.ignore_accent_case,
-    email              TEXT        NOT NULL,
-    password           TEXT,
+    username                TEXT         NOT NULL COLLATE komik.ignore_accent_case,
+    email                   TEXT         NOT NULL,
+    password                TEXT,
 
-    created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    -- Email confirmation status
+    is_email_confirmed      BOOLEAN      NOT NULL DEFAULT FALSE,
+    confirmation_token      TEXT,
+    confirmation_expires_at TIMESTAMP,
+
+    created_at              TIMESTAMP    NOT NULL DEFAULT NOW(),
+    updated_at              TIMESTAMP    NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE users

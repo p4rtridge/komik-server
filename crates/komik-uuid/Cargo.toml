@@ -1,0 +1,16 @@
+[package]
+name = "komik-uuid"
+authors.workspace = true
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+eyre.workspace = true
+serde.workspace = true
+diesel.workspace = true
+uuid.workspace = true
+uuid-simd.workspace = true
+
+[lints]
+workspace = true
