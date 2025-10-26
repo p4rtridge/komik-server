@@ -1,5 +1,6 @@
 use std::ops::Deref;
 use triomphe::Arc;
+use komik_service::auth::AuthService;
 
 macro_rules! impl_from_ref {
     ($source:path; [ $($target:path => $extract_impl:expr),+ ]) => {
@@ -15,14 +16,14 @@ macro_rules! impl_from_ref {
 }
 
 pub struct ServiceInner {
-    pub greet: komik_service::greet::GreetService,
+    pub auth_service: AuthService,
 }
 
 #[derive(Clone)]
 pub struct Service(Arc<ServiceInner>);
 
 impl_from_ref!(Service; [
-    komik_service::greet::GreetService => |input: &Service| input.greet.clone()
+    AuthService => |input: &Service| input.auth_service.clone()
 ]);
 
 impl Deref for Service {

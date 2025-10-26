@@ -10,7 +10,9 @@ komik-json.workspace = true
 
 axum.workspace = true
 eyre.workspace = true
+garde.workspace = true
 serde.workspace = true
+sonic-rs.workspace = true
 tracing.workspace = true
 
 [lints]

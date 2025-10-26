@@ -17,12 +17,12 @@ pub mod transport;
 /// during their initialization. For example, this could happen if a configuration
 /// is invalid or a required resource is unavailable.
 pub fn init_service(db_conn: PgPool) -> Result<Service> {
-    let greet_service = komik_service::greet::GreetService::builder()
+    let auth_service = komik_service::auth::AuthService::builder()
         .db_pool(db_conn)
         .build();
 
     Ok(ServiceInner {
-        greet: greet_service,
+         auth_service
     }
     .into())
 }

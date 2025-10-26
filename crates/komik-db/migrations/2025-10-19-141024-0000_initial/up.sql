@@ -22,7 +22,7 @@ CREATE TABLE users
     -- Use special collation to ignore case and accent differences
     username                TEXT         NOT NULL COLLATE komik.ignore_accent_case,
     email                   TEXT         NOT NULL,
-    password                TEXT,
+    password                TEXT         NOT NULL,
 
     -- Email confirmation status
     is_email_confirmed      BOOLEAN      NOT NULL DEFAULT FALSE,

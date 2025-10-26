@@ -45,7 +45,7 @@ pub async fn connect(config: &DatabaseConfig) -> Result<PgPool> {
                 .has_pending_migration(MIGRATIONS)
                 .map_err(Error::msg)?
             {
-                tracing::info!("Applying database migrations...");
+                tracing::debug!("Applying database migrations...");
 
                 migration_conn
                     .run_pending_migrations(MIGRATIONS)
