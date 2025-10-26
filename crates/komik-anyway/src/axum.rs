@@ -34,6 +34,15 @@ impl IntoResponse for Error {
     fn into_response(self) -> Response {
         tracing::debug!(error = ?self.error(), "An error occurred while processing request");
 
+        if let Some(garde_report) = self.error().downcast_ref::<garde::Report>() {
+            let body = match sonic_rs::to_string(&garde_report) {
+                Ok(body) => body,
+                Err(error) => return Self::from(error).into_response(),
+            };
+
+            return to_axum_response(StatusCode::BAD_REQUEST, body);
+        }
+
         dispatch_response!(self.ty, self.to_string(); {
             ErrorType::BadRequest => StatusCode::BAD_REQUEST,
             ErrorType::Unauthorized => StatusCode::UNAUTHORIZED,

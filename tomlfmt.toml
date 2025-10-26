@@ -23,6 +23,7 @@ crlf = false
 # All unspecified tables will come after these.
 table_order = [
     "package",
+    "profile",
     "workspace",
     "lib",
     "workspace.lints",

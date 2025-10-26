@@ -5,6 +5,9 @@ use axum::Router;
 
 pub fn create(service: Service) -> Router {
     Router::new()
-        .route("/", routing::get(handler::greet::get))
+        .nest(
+            "/auth",
+            Router::new().route("/sign-up", routing::post(handler::auth::sign_up)),
+        )
         .with_state(service)
 }
