@@ -55,6 +55,7 @@ macro_rules! define_rayon_pool {
 
             static POOL: LazyLock<rayon::ThreadPool> = LazyLock::new(|| {
                 rayon::ThreadPoolBuilder::new()
+                    .thread_name(|idx| format!(concat!(stringify!($name), "-{}"), idx))
                     .build()
                     .expect("Failed to build rayon threadpool")
             });
