@@ -6,12 +6,12 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
+clap.workspace = true
 komik-anyway.workspace = true
 komik-config.workspace = true
 komik-job.workspace = true
 komik-observability.workspace = true
 komik-uuid.workspace = true
-clap.workspace = true
 
 eyre.workspace = true
 tikv-jemallocator.workspace = true

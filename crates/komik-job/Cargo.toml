@@ -6,12 +6,12 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
-komik-anyway.workspace = true
-komik-config.workspace = true
-komik-derive.workspace = true
 apalis.workspace = true
 apalis-sql.workspace = true
 derive_more.workspace = true
+komik-anyway.workspace = true
+komik-config.workspace = true
+komik-derive.workspace = true
 
 eyre.workspace = true
 serde.workspace = true
