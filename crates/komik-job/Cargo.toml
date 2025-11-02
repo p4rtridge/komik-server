@@ -1,0 +1,22 @@
+[package]
+name = "komik-job"
+authors.workspace = true
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+komik-config.workspace = true
+komik-anyway.workspace = true
+komik-derive.workspace = true
+
+eyre.workspace = true
+apalis.workspace = true
+apalis-sql.workspace = true
+serde.workspace = true
+triomphe.workspace = true
+tokio.workspace = true
+derive_more.workspace = true
+
+[lints]
+workspace = true

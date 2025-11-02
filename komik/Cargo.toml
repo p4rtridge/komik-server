@@ -12,6 +12,7 @@ komik-db.workspace = true
 komik-json.workspace = true
 komik-observability.workspace = true
 komik-service.workspace = true
+komik-job.workspace = true
 
 axum.workspace = true
 clap.workspace = true

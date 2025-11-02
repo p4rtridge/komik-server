@@ -13,16 +13,18 @@ members = [
     "crates/komik-db",
     "crates/komik-derive",
     "crates/komik-derive/impl",
+    "crates/komik-job",
     "crates/komik-json",
     "crates/komik-observability",
     "crates/komik-service",
     "crates/komik-util",
     "crates/komik-uuid",
     "komik",
+    "komik-job-runner",
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com",]
+authors = ["anhduc130703@gmail.com", ]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -42,6 +44,7 @@ komik-blocking = { path = "crates/komik-blocking" }
 komik-config = { path = "crates/komik-config" }
 komik-db = { path = "crates/komik-db" }
 komik-derive = { path = "crates/komik-derive" }
+komik-job = { path = "crates/komik-job" }
 komik-json = { path = "crates/komik-json" }
 komik-observability = { path = "crates/komik-observability" }
 komik-service = { path = "crates/komik-service" }
@@ -76,6 +79,10 @@ garde = { version = "0.22.0", features = ["derive", "email", "regex", "serde"] }
 # crypto
 argon2 = { version = "0.6.0-rc.1", features = ["std"] }
 
+# scheduler
+apalis = { version = "0.7.3" }
+apalis-sql = { version = "0.7.3", features = ["postgres", "tokio-comp", "migrate"] }
+
 # tracing
 opentelemetry = { version = "0.31.0", default-features = false, features = ["trace", "logs"] }
 opentelemetry-appender-tracing = { version = "0.31.1" }
@@ -107,3 +114,4 @@ rand = { version = "0.10.0-rc.0" }
 tempfile = { version = "3.23.0" }
 triomphe = { version = "0.1.15" }
 typed-builder = { version = "0.23.0" }
+derive_more = { version = "2.0.1", features = ["from"] }

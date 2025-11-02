@@ -55,6 +55,7 @@ macro_rules! define_rayon_pool {
 
             static POOL: LazyLock<rayon::ThreadPool> = LazyLock::new(|| {
                 rayon::ThreadPoolBuilder::new()
+                    .thread_name(|idx| format!(concat!(stringify!($name, "_pool_{}")), idx))
                     .build()
                     .expect("Failed to build rayon threadpool")
             });
@@ -80,7 +81,7 @@ define_rayon_pool! {
 ///
 /// # Errors
 ///
-/// This function will return an `Err` if the provided closure (`func`) 
+/// This function will return an `Err` if the provided closure (`func`)
 /// returns an error.
 #[inline]
 pub async fn io<F, O>(func: F) -> Result<O>
