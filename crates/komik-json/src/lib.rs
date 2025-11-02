@@ -1,8 +1,14 @@
-use axum::http::{header, HeaderMap, HeaderValue, Request, StatusCode};
-use axum::response::IntoResponse;
-use axum::{body::Body, extract::FromRequest, response::Response};
+use axum::{
+    http::{header, HeaderMap, HeaderValue, Request, StatusCode},
+    {
+        body::Body,
+        extract::FromRequest,
+        response::{IntoResponse, Response},
+    },
+};
 use bytes::{BufMut, Bytes, BytesMut};
 use serde::{de::DeserializeOwned, Serialize};
+use sonic_rs::Error;
 use std::ops::{Deref, DerefMut};
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -37,21 +43,31 @@ where
     }
 }
 
-fn json_content_type(headers: &HeaderMap) -> bool {
-    let Some(content_type) = headers.get(header::CONTENT_TYPE) else {
-        return false;
-    };
-
-    let Ok(content_type) = content_type.to_str() else {
-        return false;
-    };
-
-    let Ok(mime) = content_type.parse::<mime::Mime>() else {
-        return false;
-    };
-
-    mime.type_() == "application"
-        && (mime.subtype() == "json" || mime.suffix().is_some_and(|name| name == "json"))
+impl<T> IntoResponse for Json<T>
+where
+    T: Serialize,
+{
+    fn into_response(self) -> Response {
+        match into_bytes(&self.0) {
+            Ok(bytes) => (
+                [(
+                    header::CONTENT_TYPE,
+                    HeaderValue::from_static(mime::APPLICATION_JSON.as_ref()),
+                )],
+                bytes,
+            )
+                .into_response(),
+            Err(err) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                [(
+                    header::CONTENT_TYPE,
+                    HeaderValue::from_static(mime::TEXT_PLAIN_UTF_8.as_ref()),
+                )],
+                err.to_string(),
+            )
+                .into_response(),
+        }
+    }
 }
 
 impl<T> Deref for Json<T> {
@@ -74,34 +90,29 @@ impl<T> From<T> for Json<T> {
     }
 }
 
-impl<T> IntoResponse for Json<T>
-where
-    T: Serialize,
-{
-    fn into_response(self) -> Response {
-        // Use a small initial capacity of 128 bytes like serde_json::to_vec
-        // https://docs.rs/serde_json/1.0.82/src/serde_json/ser.rs.html#2189
-        let mut buf = BytesMut::with_capacity(128).writer();
-        match sonic_rs::to_writer(&mut buf, &self.0) {
-            Ok(()) => (
-                [(
-                    header::CONTENT_TYPE,
-                    HeaderValue::from_static(mime::APPLICATION_JSON.as_ref()),
-                )],
-                buf.into_inner().freeze(),
-            )
-                .into_response(),
-            Err(err) => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                [(
-                    header::CONTENT_TYPE,
-                    HeaderValue::from_static(mime::TEXT_PLAIN_UTF_8.as_ref()),
-                )],
-                err.to_string(),
-            )
-                .into_response(),
-        }
-    }
+fn json_content_type(headers: &HeaderMap) -> bool {
+    let Some(content_type) = headers.get(header::CONTENT_TYPE) else {
+        return false;
+    };
+
+    let Ok(content_type) = content_type.to_str() else {
+        return false;
+    };
+
+    let Ok(mime) = content_type.parse::<mime::Mime>() else {
+        return false;
+    };
+
+    mime.type_() == "application"
+        && (mime.subtype() == "json" || mime.suffix().is_some_and(|name| name == "json"))
+}
+
+fn into_bytes<T: Serialize>(value: &T) -> Result<Bytes, Error> {
+    // Use a small initial capacity of 128 bytes like serde_json::to_vec
+    // https://docs.rs/serde_json/1.0.82/src/serde_json/ser.rs.html#2189
+    let mut buf = BytesMut::with_capacity(128).writer();
+    sonic_rs::to_writer(&mut buf, value)?;
+    Ok(buf.into_inner().freeze())
 }
 
 #[cfg(test)]
@@ -111,7 +122,8 @@ mod tests {
     use axum::extract::FromRequest;
     use axum::http::{header, HeaderMap, HeaderValue, Request, Response, StatusCode};
     use axum::response::IntoResponse;
-    use serde::Serialize;
+    use bytes::Bytes;
+    use serde::{Serialize, Serializer};
     use sonic_rs::{json, Value};
 
     fn mk_req(ct: Option<&str>, body: &'static str) -> Request<Body> {
@@ -188,6 +200,78 @@ mod tests {
         }
     }
 
+    #[test]
+    fn into_bytes() {
+        enum Payload<'a> {
+            Value(Value),
+            Str(&'a str),
+        }
+
+        impl Serialize for Payload<'_> {
+            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+            where
+                S: Serializer,
+            {
+                match self {
+                    Payload::Value(v) => v.serialize(serializer),
+                    Payload::Str(s) => s.serialize(serializer),
+                }
+            }
+        }
+
+        struct TestCase<'a> {
+            name: &'static str,
+            payload: Payload<'a>,
+            expected_body: Value,
+        }
+
+        let cases = [
+            TestCase {
+                name: "simple struct",
+                payload: Payload::Value(json!({"x": 1, "y": 2})),
+                expected_body: json!({"x": 1, "y": 2}),
+            },
+            TestCase {
+                name: "struct with string",
+                payload: Payload::Value(json!({"id": 101, "username": "alice"})),
+                expected_body: json!({"id": 101, "username": "alice"}),
+            },
+            TestCase {
+                name: "simple number",
+                payload: Payload::Value(json!(123)),
+                expected_body: json!(123),
+            },
+            TestCase {
+                name: "simple string",
+                payload: Payload::Str("hello world"),
+                expected_body: json!("hello world"),
+            },
+            TestCase {
+                name: "empty object",
+                payload: Payload::Value(json!({})),
+                expected_body: json!({}),
+            },
+        ];
+
+        for case in &cases {
+            let result = super::into_bytes(&case.payload);
+
+            assert!(
+                result.is_ok(),
+                "case: {}: expected success, got err: {:?}",
+                case.name,
+                result.err()
+            );
+
+            let result_value: Value = sonic_rs::from_slice(&result.unwrap()).expect(&format!(
+                "case: {}: failed to parse result bytes",
+                case.name
+            ));
+
+            assert_eq!(result_value, case.expected_body, "case: {}", case.name);
+        }
+    }
+
     #[tokio::test]
     async fn from_request() {
         struct Case {
@@ -261,7 +345,7 @@ mod tests {
         impl Serialize for Failing {
             fn serialize<S>(&self, _serializer: S) -> Result<S::Ok, S::Error>
             where
-                S: serde::ser::Serializer,
+                S: Serializer,
             {
                 Err(serde::ser::Error::custom("boom"))
             }

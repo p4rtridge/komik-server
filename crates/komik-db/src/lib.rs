@@ -34,12 +34,14 @@ pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
 ///
 /// This function will return an error if the connection to the database fails.
 pub async fn connect(config: &DatabaseConfig) -> Result<PgPool> {
+    let conn_str = config.url.as_str();
+
     komik_blocking::io({
-        let conn_str = config.url.clone();
+        let conn_str = conn_str.to_string();
 
         move || {
             let mut migration_conn =
-                AsyncConnectionWrapper::<AsyncPgConnection>::establish(conn_str.as_str())?;
+                AsyncConnectionWrapper::<AsyncPgConnection>::establish(&conn_str)?;
 
             if migration_conn
                 .has_pending_migration(MIGRATIONS)
@@ -57,7 +59,7 @@ pub async fn connect(config: &DatabaseConfig) -> Result<PgPool> {
     })
     .await??;
 
-    let pool_config = AsyncDieselConnectionManager::new(config.url.as_str());
+    let pool_config = AsyncDieselConnectionManager::new(conn_str);
 
     let pool = Pool::builder()
         .max_size(config.max_connections)
