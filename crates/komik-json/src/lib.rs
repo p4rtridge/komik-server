@@ -222,34 +222,34 @@ mod tests {
         struct TestCase<'a> {
             name: &'static str,
             payload: Payload<'a>,
-            expected_body: Bytes,
+            expected_body: Value,
         }
 
         let cases = [
             TestCase {
                 name: "simple struct",
                 payload: Payload::Value(json!({"x": 1, "y": 2})),
-                expected_body: Bytes::from_static(b"{\"x\":1,\"y\":2}"),
+                expected_body: json!({"x": 1, "y": 2}),
             },
             TestCase {
                 name: "struct with string",
                 payload: Payload::Value(json!({"id": 101, "username": "alice"})),
-                expected_body: Bytes::from_static(b"{\"id\":101,\"username\":\"alice\"}"),
+                expected_body: json!({"id": 101, "username": "alice"}),
             },
             TestCase {
                 name: "simple number",
                 payload: Payload::Value(json!(123)),
-                expected_body: Bytes::from_static(b"123"),
+                expected_body: json!(123),
             },
             TestCase {
                 name: "simple string",
                 payload: Payload::Str("hello world"),
-                expected_body: Bytes::from_static(b"\"hello world\""),
+                expected_body: json!("hello world"),
             },
             TestCase {
                 name: "empty object",
                 payload: Payload::Value(json!({})),
-                expected_body: Bytes::from_static(b"{}"),
+                expected_body: json!({}),
             },
         ];
 
@@ -262,7 +262,13 @@ mod tests {
                 case.name,
                 result.err()
             );
-            assert_eq!(result.unwrap(), case.expected_body, "case: {}", case.name);
+
+            let result_value: Value = sonic_rs::from_slice(&result.unwrap()).expect(&format!(
+                "case: {}: failed to parse result bytes",
+                case.name
+            ));
+
+            assert_eq!(result_value, case.expected_body, "case: {}", case.name);
         }
     }
 
