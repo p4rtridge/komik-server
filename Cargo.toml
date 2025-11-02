@@ -24,7 +24,7 @@ members = [
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com", ]
+authors = ["anhduc130703@gmail.com",]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -110,8 +110,8 @@ uuid = { version = "1.18.1", features = ["fast-rng", "v4", "v7"] }
 uuid-simd = { version = "0.8.0", features = ["uuid"] }
 
 # utilities
+derive_more = { version = "2.0.1", features = ["from"] }
 rand = { version = "0.10.0-rc.0" }
 tempfile = { version = "3.23.0" }
 triomphe = { version = "0.1.15" }
 typed-builder = { version = "0.23.0" }
-derive_more = { version = "2.0.1", features = ["from"] }
