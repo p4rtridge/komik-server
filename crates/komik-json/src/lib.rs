@@ -122,7 +122,6 @@ mod tests {
     use axum::extract::FromRequest;
     use axum::http::{header, HeaderMap, HeaderValue, Request, Response, StatusCode};
     use axum::response::IntoResponse;
-    use bytes::Bytes;
     use serde::{Serialize, Serializer};
     use sonic_rs::{json, Value};
 

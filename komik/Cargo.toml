@@ -13,6 +13,7 @@ komik-job.workspace = true
 komik-json.workspace = true
 komik-observability.workspace = true
 komik-service.workspace = true
+komik-derive.workspace = true
 
 axum.workspace = true
 clap.workspace = true
@@ -20,7 +21,6 @@ serde.workspace = true
 tikv-jemallocator.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-triomphe.workspace = true
 
 [lints]
 workspace = true

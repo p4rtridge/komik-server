@@ -1,5 +1,7 @@
 use std::fmt::{self, Debug, Display, Formatter};
 
+type BoxError = Box<dyn std::error::Error + Send + Sync>;
+
 #[derive(Debug, Copy, Clone)]
 pub enum ErrorType {
     BadRequest,
@@ -51,6 +53,13 @@ where
     #[track_caller]
     fn from(value: T) -> Self {
         Self::new(ErrorType::InternalError, value.into())
+    }
+}
+
+impl From<Error> for BoxError {
+    #[inline]
+    fn from(value: Error) -> Self {
+        BoxError::from(value.inner)
     }
 }
 

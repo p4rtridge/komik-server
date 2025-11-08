@@ -1466,6 +1466,7 @@ dependencies = [
  "komik-anyway",
  "komik-config",
  "komik-db",
+ "komik-derive",
  "komik-job",
  "komik-json",
  "komik-observability",
@@ -1474,7 +1475,6 @@ dependencies = [
  "tikv-jemallocator",
  "tokio",
  "tracing",
- "triomphe",
 ]
 
 [[package]]
@@ -1544,13 +1544,12 @@ dependencies = [
  "apalis",
  "apalis-sql",
  "derive_more",
- "eyre",
  "komik-anyway",
  "komik-config",
- "komik-derive",
  "serde",
  "tokio",
  "triomphe",
+ "typed-builder",
 ]
 
 [[package]]
@@ -1558,9 +1557,9 @@ name = "komik-job-runner"
 version = "0.1.0"
 dependencies = [
  "clap",
- "eyre",
  "komik-anyway",
  "komik-config",
+ "komik-derive",
  "komik-job",
  "komik-observability",
  "komik-uuid",

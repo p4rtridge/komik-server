@@ -11,12 +11,11 @@ apalis-sql.workspace = true
 derive_more.workspace = true
 komik-anyway.workspace = true
 komik-config.workspace = true
-komik-derive.workspace = true
 
-eyre.workspace = true
 serde.workspace = true
 tokio.workspace = true
 triomphe.workspace = true
+typed-builder.workspace = true
 
 [lints]
 workspace = true
