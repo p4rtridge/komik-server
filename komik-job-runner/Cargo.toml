@@ -9,10 +9,10 @@ license.workspace = true
 clap.workspace = true
 komik-anyway.workspace = true
 komik-config.workspace = true
+komik-derive.workspace = true
 komik-job.workspace = true
 komik-observability.workspace = true
 komik-uuid.workspace = true
-komik-derive.workspace = true
 
 tikv-jemallocator.workspace = true
 tokio.workspace = true

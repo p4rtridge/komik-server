@@ -9,11 +9,11 @@ license.workspace = true
 komik-anyway.workspace = true
 komik-config.workspace = true
 komik-db.workspace = true
+komik-derive.workspace = true
 komik-job.workspace = true
 komik-json.workspace = true
 komik-observability.workspace = true
 komik-service.workspace = true
-komik-derive.workspace = true
 
 axum.workspace = true
 clap.workspace = true
