@@ -36,9 +36,11 @@ impl Parse for Attributes {
         Ok(attributes)
     }
 }
+
 pub fn expand(attrs: TokenStream, input: TokenStream) -> syn::Result<TokenStream> {
     let attributes = syn::parse2::<Attributes>(attrs)?;
     let mut parsed_struct = syn::parse2::<syn::ItemStruct>(input)?;
+    let attrs = parsed_struct.attrs.clone();
 
     let struct_name = parsed_struct.ident.clone();
     let inner_struct_name = format_ident!("_{struct_name}Inner");
@@ -59,6 +61,7 @@ pub fn expand(attrs: TokenStream, input: TokenStream) -> syn::Result<TokenStream
         #parsed_struct
 
         #[derive(Clone)]
+        #(#attrs)*
         pub struct #struct_name {
             inner: ::komik_derive::triomphe::Arc<#inner_struct_name>,
         }

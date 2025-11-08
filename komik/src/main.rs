@@ -1,7 +1,7 @@
 use clap::Parser;
 use komik_anyway::Result;
 use komik_config::Config;
-use komik_job::{task::TaskClient, job::mailer::confirmation::SendConfirmationMail};
+use komik_job::{TaskClient, job::mailer::SendConfirmationMail};
 use std::path::PathBuf;
 use tikv_jemallocator::Jemalloc;
 

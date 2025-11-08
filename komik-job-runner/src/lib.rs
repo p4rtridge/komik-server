@@ -1,7 +1,20 @@
-#![allow(clippy::used_underscore_binding)]
-use eyre::Result;
-use komik_job::{job::Job, Context, Runnable, RunnerContext, TaskId, WorkerContext};
+use crate::state::{Service, ServiceInner};
+use komik_anyway::Result;
+use komik_job::{job::Job, RunnerContext, TaskContext};
 use komik_uuid::Uuid;
+
+pub mod state;
+pub mod handler;
+
+pub trait Runnable {
+    type Context: Clone + Send + Sync + 'static;
+
+    fn handle(
+        &self,
+        ctx: Self::Context,
+        task_ctx: TaskContext,
+    ) -> impl Future<Output = Result<()>> + Send + Sync;
+}
 
 #[must_use]
 pub fn worker_name() -> String {
@@ -13,8 +26,8 @@ pub fn worker_name() -> String {
 /// # Errors
 ///
 /// This function returns an error if the context initialization fails.
-pub fn init_worker_context() -> Result<Context> {
-    Ok(Context::builder().build())
+pub fn init_service() -> Result<Service> {
+    Ok(ServiceInner.into())
 }
 
 /// The main job handler function that dispatches jobs to their respective handlers.
@@ -25,22 +38,13 @@ pub fn init_worker_context() -> Result<Context> {
 #[tracing::instrument(
     skip_all,
     fields(
-        worker_id = %_worker_ctx.id(),
-        task_id = %_task_id
+        worker_id = %task_ctx.worker_id,
+        task_id = %task_ctx.task_id
     ),
     name = "job_handler"
 )]
-pub async fn handler(
-    job: Job,
-    ctx: RunnerContext,
-    _worker_ctx: WorkerContext,
-    _task_id: TaskId,
-) -> Result<()> {
-    tracing::info!("handling job: {:?}", job);
+pub async fn handler(job: Job, ctx: RunnerContext<Service>, task_ctx: TaskContext) -> Result<()> {
     match job {
-        Job::SendConfirmationMail(mail) => mail
-            .handle(ctx)
-            .await
-            .map_err(|err| eyre::eyre!("Job handler error: {err:?}")),
+        Job::SendConfirmationMail(mail) => mail.handle(ctx, task_ctx).await,
     }
 }
