@@ -34,7 +34,7 @@ impl AuthService {
     /// - Password hashing fails.
     ///
     /// # Panics
-    /// This function will panic if the confirmation token is not set after user creation,
+    /// This function will panic if the confirmation token is not set after user creation.
     #[tracing::instrument(skip(self), name = "auth_service_sign_up")]
     pub async fn sign_up(&self, payload: SignUp) -> Result<()> {
         payload.validate()?;
