@@ -1543,7 +1543,6 @@ version = "0.1.0"
 dependencies = [
  "apalis",
  "apalis-sql",
- "derive_more",
  "komik-anyway",
  "komik-config",
  "serde",
