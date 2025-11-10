@@ -6,7 +6,7 @@
                 <mj-divider/>
                 <mj-text font-size="25px">Confirm your account</mj-text>
                 <mj-text>
-                    Congratulations to your new account on Komik!
+                    Congratulations on your new account on Komik!
                     <br/>
                     Click the button below to unlock your account
                     <b><%= self.username %></b>
