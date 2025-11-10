@@ -10,10 +10,10 @@ komik-config.workspace = true
 
 eyre.workspace = true
 lettre.workspace = true
-typed-builder.workspace = true
-sailfish.workspace = true
 mrml.workspace = true
+sailfish.workspace = true
 tracing.workspace = true
+typed-builder.workspace = true
 
 [lints]
 workspace = true

@@ -25,7 +25,7 @@ members = [
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com", ]
+authors = ["anhduc130703@gmail.com",]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -45,13 +45,13 @@ komik-blocking = { path = "crates/komik-blocking" }
 komik-config = { path = "crates/komik-config" }
 komik-db = { path = "crates/komik-db" }
 komik-derive = { path = "crates/komik-derive" }
+komik-email = { path = "crates/komik-email" }
 komik-job = { path = "crates/komik-job" }
 komik-json = { path = "crates/komik-json" }
 komik-observability = { path = "crates/komik-observability" }
 komik-service = { path = "crates/komik-service" }
 komik-util = { path = "crates/komik-util" }
 komik-uuid = { path = "crates/komik-uuid" }
-komik-email = { path = "crates/komik-email" }
 
 # allocator
 tikv-jemallocator = { version = "0.6.1", features = ["background_threads"] }

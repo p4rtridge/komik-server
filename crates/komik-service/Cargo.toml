@@ -10,10 +10,10 @@ komik-anyway.workspace = true
 komik-blocking.workspace = true
 komik-db.workspace = true
 komik-derive.workspace = true
-komik-util.workspace = true
-komik-uuid.workspace = true
 komik-email.workspace = true
 komik-job.workspace = true
+komik-util.workspace = true
+komik-uuid.workspace = true
 
 argon2.workspace = true
 derive_more.workspace = true
