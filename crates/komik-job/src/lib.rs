@@ -66,7 +66,7 @@ where
     ctx: Ctx,
     db_cfg: &'a DatabaseConfig,
     #[builder(default)]
-    _marker: PhantomData<Job>
+    _marker: PhantomData<fn() -> Job>,
 }
 
 impl<Ctx, Job> TaskWorker<'_, Ctx, Job>
