@@ -35,9 +35,8 @@ async fn boot() -> Result<()> {
     let db_conn = komik_db::connect(&config.database).await?;
     let task_client = TaskClient::<job::Job>::new(&config.database).await?;
 
-    task_client.push(job::mailer::SendConfirmationMail).await?;
+    let service = komik::init_service(db_conn, task_client)?;
 
-    let service = komik::init_service(db_conn)?;
     komik::transport::serve(service, config).await?;
 
     Ok(())

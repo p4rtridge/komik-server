@@ -1,6 +1,7 @@
 use clap::Parser;
 use komik_anyway::Result;
 use komik_config::Config;
+use komik_email::Mailing;
 use komik_job::TaskWorker;
 use std::path::PathBuf;
 use tikv_jemallocator::Jemalloc;
@@ -30,7 +31,9 @@ async fn boot() -> Result<()> {
     let config = Config::load(args.config).await?;
     let _guard = komik_observability::init(&config)?;
 
-    let service = komik_job_runner::init_service()?;
+    let mailing = Mailing::new(&config.email)?;
+
+    let service = komik_job_runner::init_service(mailing)?;
 
     TaskWorker::builder()
         .name(komik_job_runner::worker_name())

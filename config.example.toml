@@ -7,7 +7,13 @@ log-level = "info,komik=debug"
 url = "postgresql://user:password@localhost:5432/mydatabase"
 max-connections = 20
 
+[email]
+host = "smtp.example.com"
+username = "admin"
+password = "12345"
+sender = "komik-postie@komik.com"
+
 # Currently, only grpc endpoint is supported
 [open-telemetry]
+url = "http://localhost:4317"
 tracing-sample-rate = 1.0
-exporter-endpoint = "http://localhost:4317"

@@ -1,7 +1,9 @@
 use crate::state::{Service, ServiceInner};
 use komik_anyway::Result;
+use komik_email::Mailing;
 use komik_job::{RunnerContext, TaskContext};
 use komik_service::job::Job;
+use komik_service::mail::MailService;
 use komik_uuid::Uuid;
 
 pub mod handler;
@@ -14,7 +16,7 @@ pub trait Runnable {
         &self,
         ctx: Self::Context,
         task_ctx: TaskContext,
-    ) -> impl Future<Output = Result<()>> + Send + Sync;
+    ) -> impl Future<Output = Result<()>> + Send;
 }
 
 #[must_use]
@@ -27,8 +29,12 @@ pub fn worker_name() -> String {
 /// # Errors
 ///
 /// This function returns an error if the context initialization fails.
-pub fn init_service() -> Result<Service> {
-    Ok(ServiceInner.into())
+pub fn init_service(mailing: Mailing) -> Result<Service> {
+    let mail_service = MailService::builder().mailing(mailing).build();
+
+    Ok(ServiceInner {
+        mail_service,
+    }.into())
 }
 
 /// The main job handler function that dispatches jobs to their respective handlers.

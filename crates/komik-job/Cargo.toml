@@ -6,11 +6,11 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
-apalis.workspace = true
-apalis-sql.workspace = true
 komik-anyway.workspace = true
 komik-config.workspace = true
 
+apalis.workspace = true
+apalis-sql.workspace = true
 serde.workspace = true
 tokio.workspace = true
 triomphe.workspace = true
