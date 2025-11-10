@@ -32,6 +32,7 @@ impl AuthService {
     /// - The provided `SignUp` payload fails validation.
     /// - There is a database error during user creation.
     /// - Password hashing fails.
+    /// - Pushing the email job to the task scheduler fails.
     ///
     /// # Panics
     /// This function will panic if the confirmation token is not set after user creation.
