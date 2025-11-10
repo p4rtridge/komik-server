@@ -74,7 +74,6 @@ impl Mailing {
 
         tracing::debug!("Sending email");
         self.sender.send(message).await?;
-        
         Ok(())
     }
 }
