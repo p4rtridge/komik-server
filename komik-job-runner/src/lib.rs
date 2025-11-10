@@ -1,10 +1,11 @@
 use crate::state::{Service, ServiceInner};
 use komik_anyway::Result;
-use komik_job::{job::Job, RunnerContext, TaskContext};
+use komik_job::{RunnerContext, TaskContext};
+use komik_service::job::Job;
 use komik_uuid::Uuid;
 
-pub mod state;
 pub mod handler;
+pub mod state;
 
 pub trait Runnable {
     type Context: Clone + Send + Sync + 'static;

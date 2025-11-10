@@ -24,7 +24,7 @@ members = [
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com",]
+authors = ["anhduc130703@gmail.com", ]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -66,18 +66,18 @@ axum = { version = "0.8.6", features = ["macros"] }
 
 # database
 diesel = { version = "2.3.3", features = ["postgres_backend", "uuid", "time"] }
-diesel-async = { version = "0.7.3", features = ["async-connection-wrapper", "postgres", "bb8", "tokio"] }
+diesel-async = { version = "0.7.4", features = ["async-connection-wrapper", "postgres", "bb8", "tokio"] }
 diesel_migrations = { version = "2.3.0" }
 
 # serializer
 serde = { version = "1.0.228", features = ["derive"] }
-sonic-rs = { version = "0.5.5" }
+sonic-rs = { version = "0.5.6" }
 
 # validation
 garde = { version = "0.22.0", features = ["derive", "email", "regex", "serde"] }
 
 # crypto
-argon2 = { version = "0.6.0-rc.1", features = ["std"] }
+argon2 = { version = "0.6.0-rc.2", features = ["std"] }
 
 # scheduler
 apalis = { version = "0.7.3" }
@@ -94,8 +94,8 @@ tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
 
 # proc-macro
 proc-macro2 = { version = "1.0.103" }
-quote = { version = "1.0.41" }
-syn = { version = "2.0.108", features = ["full"] }
+quote = { version = "1.0.42" }
+syn = { version = "2.0.110", features = ["full"] }
 
 # configuration
 clap = { version = "4.5.51", features = ["derive"] }
@@ -111,7 +111,7 @@ uuid-simd = { version = "0.8.0", features = ["uuid"] }
 
 # utilities
 derive_more = { version = "2.0.1", features = ["from"] }
-rand = { version = "0.10.0-rc.0" }
+rand = { version = "0.10.0-rc.5" }
 tempfile = { version = "3.23.0" }
 triomphe = { version = "0.1.15" }
 typed-builder = { version = "0.23.0" }

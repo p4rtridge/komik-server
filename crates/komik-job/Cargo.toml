@@ -8,7 +8,6 @@ license.workspace = true
 [dependencies]
 apalis.workspace = true
 apalis-sql.workspace = true
-derive_more.workspace = true
 komik-anyway.workspace = true
 komik-config.workspace = true
 

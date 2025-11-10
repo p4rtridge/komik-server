@@ -1,14 +1,12 @@
-use crate::job::Job;
-use apalis::prelude::{Context, Storage, Data, TaskId, Worker, WorkerBuilder, WorkerFactoryFn};
+use std::marker::PhantomData;
+use apalis::prelude::{Context, Data, Storage, TaskId, Worker, WorkerBuilder, WorkerFactoryFn};
 use apalis_sql::{postgres::PostgresStorage, sqlx::PgPool};
 use komik_anyway::Result;
 use komik_config::database::Config as DatabaseConfig;
+use serde::{de::DeserializeOwned, Serialize};
 use tokio::sync::Mutex;
 use triomphe::Arc;
 
-pub mod job;
-
-type WorkerCtx = Worker<Context>;
 pub type RunnerContext<T> = Data<T>;
 
 #[derive(Debug)]
@@ -18,11 +16,19 @@ pub struct TaskContext {
 }
 
 #[derive(Clone)]
-pub struct TaskClient {
+pub struct TaskClient<Job>
+where
+    Job: Send + Sync + Unpin + 'static,
+    Job: DeserializeOwned + Serialize,
+{
     storage: Arc<Mutex<PostgresStorage<Job>>>,
 }
 
-impl TaskClient {
+impl<Job> TaskClient<Job>
+where
+    Job: Send + Sync + Unpin + 'static,
+    Job: DeserializeOwned + Serialize,
+{
     /// Creates a new `TaskClient` instance with a `PostgreSQL` storage backend.
     ///
     /// # Errors
@@ -52,18 +58,22 @@ impl TaskClient {
 }
 
 #[derive(typed_builder::TypedBuilder)]
-pub struct TaskWorker<'a, Ctx>
+pub struct TaskWorker<'a, Ctx, Job>
 where
     Ctx: Clone + Send + 'static,
 {
     name: String,
     ctx: Ctx,
-    db_cfg: &'a DatabaseConfig
+    db_cfg: &'a DatabaseConfig,
+    #[builder(default)]
+    _marker: PhantomData<fn() -> Job>,
 }
 
-impl<Ctx> TaskWorker<'_, Ctx>
+impl<Ctx, Job> TaskWorker<'_, Ctx, Job>
 where
     Ctx: Clone + Send + Sync + 'static,
+    Job: Send + Sync + Unpin + 'static,
+    Job: DeserializeOwned + Serialize,
 {
     /// Starts the worker to process tasks from the queue
     ///
@@ -76,14 +86,14 @@ where
         F: Fn(Job, RunnerContext<Ctx>, TaskContext) -> Fut + Send + Sync + 'static,
     {
         let storage = init_storage(self.db_cfg).await?;
-        
+
         WorkerBuilder::new(self.name)
             .data(self.ctx)
             .backend(storage)
             .build_fn(
                 move |job: Job,
                       runner_ctx: RunnerContext<Ctx>,
-                      worker_ctx: WorkerCtx,
+                      worker_ctx: Worker<Context>,
                       task_id: TaskId| {
                     let task_ctx = TaskContext {
                         task_id: task_id.to_string(),
@@ -100,7 +110,7 @@ where
     }
 }
 
-async fn init_storage(config: &DatabaseConfig) -> Result<PostgresStorage<Job>> {
+async fn init_storage<Job>(config: &DatabaseConfig) -> Result<PostgresStorage<Job>> {
     let pool = PgPool::connect(&config.url).await?;
     PostgresStorage::setup(&pool).await?;
 
