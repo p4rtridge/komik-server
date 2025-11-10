@@ -1,4 +1,7 @@
-use crate::auth::dto::SignUp;
+use crate::{
+    auth::dto::SignUp,
+    job::{mailer::SendConfirmationMail, Job},
+};
 use argon2::{password_hash::SaltString, Argon2, PasswordHasher};
 use garde::Validate;
 use komik_anyway::{Error, Result};
@@ -9,6 +12,7 @@ use komik_db::{
     with_transaction,
     PgPool,
 };
+use komik_job::TaskClient;
 use komik_util::generate_secret;
 use komik_uuid::Uuid;
 
@@ -17,6 +21,7 @@ pub mod dto;
 #[komik_derive::komik_service]
 pub struct AuthService {
     db_pool: PgPool,
+    task_scheduler: TaskClient<Job>,
 }
 
 impl AuthService {
@@ -27,8 +32,11 @@ impl AuthService {
     /// - The provided `SignUp` payload fails validation.
     /// - There is a database error during user creation.
     /// - Password hashing fails.
+    ///
+    /// # Panics
+    /// This function will panic if the confirmation token is not set after user creation,
     #[tracing::instrument(skip(self), name = "auth_service_sign_up")]
-    pub async fn sign_up(&self, payload: SignUp) -> Result<User> {
+    pub async fn sign_up(&self, payload: SignUp) -> Result<()> {
         payload.validate()?;
 
         let password = payload.password;
@@ -59,6 +67,21 @@ impl AuthService {
             Ok::<_, Error>(user)
         })?;
 
-        Ok(new_user)
+        self.task_scheduler
+            .push(
+                SendConfirmationMail::builder()
+                    .user_id(new_user.id)
+                    .email(new_user.email)
+                    .username(new_user.username)
+                    .confirmation_token(
+                        new_user
+                            .confirmation_token
+                            .expect("[BUG] Confirmation token should be set"),
+                    )
+                    .build(),
+            )
+            .await?;
+
+        Ok(())
     }
 }

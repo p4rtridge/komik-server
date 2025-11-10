@@ -1,9 +1,9 @@
-use std::marker::PhantomData;
 use apalis::prelude::{Context, Data, Storage, TaskId, Worker, WorkerBuilder, WorkerFactoryFn};
 use apalis_sql::{postgres::PostgresStorage, sqlx::PgPool};
 use komik_anyway::Result;
 use komik_config::database::Config as DatabaseConfig;
 use serde::{de::DeserializeOwned, Serialize};
+use std::marker::PhantomData;
 use tokio::sync::Mutex;
 use triomphe::Arc;
 
@@ -66,7 +66,7 @@ where
     ctx: Ctx,
     db_cfg: &'a DatabaseConfig,
     #[builder(default)]
-    _marker: PhantomData<fn() -> Job>,
+    _marker: PhantomData<Job>,
 }
 
 impl<Ctx, Job> TaskWorker<'_, Ctx, Job>
@@ -82,8 +82,8 @@ where
     /// This function will return an error if the worker fails to start
     pub async fn start<F, Fut>(self, callback: F) -> Result<()>
     where
-        Fut: Future<Output = Result<()>> + Send + Sync + 'static,
-        F: Fn(Job, RunnerContext<Ctx>, TaskContext) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<()>> + Send + 'static,
+        F: Fn(Job, RunnerContext<Ctx>, TaskContext) -> Fut + Send + 'static,
     {
         let storage = init_storage(self.db_cfg).await?;
 

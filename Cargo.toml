@@ -13,6 +13,7 @@ members = [
     "crates/komik-db",
     "crates/komik-derive",
     "crates/komik-derive/impl",
+    "crates/komik-email",
     "crates/komik-job",
     "crates/komik-json",
     "crates/komik-observability",
@@ -24,7 +25,7 @@ members = [
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com",]
+authors = ["anhduc130703@gmail.com", ]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -50,6 +51,7 @@ komik-observability = { path = "crates/komik-observability" }
 komik-service = { path = "crates/komik-service" }
 komik-util = { path = "crates/komik-util" }
 komik-uuid = { path = "crates/komik-uuid" }
+komik-email = { path = "crates/komik-email" }
 
 # allocator
 tikv-jemallocator = { version = "0.6.1", features = ["background_threads"] }
@@ -82,6 +84,11 @@ argon2 = { version = "0.6.0-rc.2", features = ["std"] }
 # scheduler
 apalis = { version = "0.7.3" }
 apalis-sql = { version = "0.7.3", features = ["postgres", "tokio-comp", "migrate"] }
+
+# mailer
+lettre = { version = "0.11.19", default-features = false, features = ["builder", "pool", "smtp-transport", "tokio1", "tokio1-rustls-tls", "tracing"] }
+mrml = { version = "5.0.0", default-features = false, features = ["parse", "render"] }
+sailfish = { version = "0.10.0", default-features = false, features = ["derive", "perf-inline"] }
 
 # tracing
 opentelemetry = { version = "0.31.0", default-features = false, features = ["trace", "logs"] }

@@ -3,6 +3,7 @@ use serde::Deserialize;
 use tokio::fs;
 
 pub mod database;
+pub mod email;
 pub mod open_telemetry;
 pub mod server;
 
@@ -10,8 +11,9 @@ pub mod server;
 #[serde(rename_all = "kebab-case")]
 pub struct Config {
     pub database: database::Config,
-    pub server: server::Config,
+    pub email: email::Config,
     pub open_telemetry: Option<open_telemetry::Config>,
+    pub server: server::Config,
 }
 
 impl Config {
@@ -53,6 +55,12 @@ mod tests {
             [database]
             url = "postgres://user:password@localhost/komik-db"
             max-connections = 10
+
+            [email]
+            host = "smtp.example.com"
+            username = ""
+            password = ""
+            sender = "komik-postie@komik.com"
         "#;
 
         temp_file.write_all(config_content.as_bytes())?;
@@ -66,6 +74,10 @@ mod tests {
         assert_eq!(config.server.name, "komik-server");
         assert_eq!(config.server.log_level.unwrap(), "info");
         assert!(config.open_telemetry.is_none());
+        assert_eq!(config.email.host, "smtp.example.com");
+        assert_eq!(config.email.username, "");
+        assert_eq!(config.email.password, "");
+        assert_eq!(config.email.sender, "komik-postie@komik.com");
 
         Ok(())
     }

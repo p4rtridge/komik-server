@@ -41,7 +41,7 @@ impl Drop for OtelGuard {
 pub fn init(config: &Config) -> Result<Option<OtelGuard>> {
     let guard = if let Some(ref otel_config) = config.open_telemetry {
         let service_name = config.server.name.to_string();
-        let exporter_endpoint = otel_config.exporter_endpoint.as_str();
+        let exporter_endpoint = otel_config.url.as_str();
 
         let resource = Resource::builder()
             .with_service_name(service_name.clone())
