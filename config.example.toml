@@ -8,7 +8,7 @@ url = "postgresql://user:password@localhost:5432/mydatabase"
 max-connections = 20
 
 [email]
-host = "stmp.example.com"
+host = "smtp.example.com"
 username = "admin"
 password = "12345"
 sender = "komik-postie@komik.com"

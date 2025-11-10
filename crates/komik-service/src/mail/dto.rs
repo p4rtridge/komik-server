@@ -1,5 +1,4 @@
 use komik_derive::typed_builder::TypedBuilder;
-use komik_uuid::Uuid;
 
 #[derive(TypedBuilder, Debug)]
 pub struct ConfirmAccountMail<'a> {
