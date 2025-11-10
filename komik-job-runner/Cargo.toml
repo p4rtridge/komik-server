@@ -11,8 +11,8 @@ komik-config.workspace = true
 komik-derive.workspace = true
 komik-job.workspace = true
 komik-observability.workspace = true
-komik-uuid.workspace = true
 komik-service.workspace = true
+komik-uuid.workspace = true
 
 clap.workspace = true
 tikv-jemallocator.workspace = true

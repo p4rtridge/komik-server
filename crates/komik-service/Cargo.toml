@@ -17,8 +17,8 @@ argon2.workspace = true
 derive_more.workspace = true
 garde.workspace = true
 rand.workspace = true
-tracing.workspace = true
 serde.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true
