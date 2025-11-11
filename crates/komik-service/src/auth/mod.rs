@@ -12,7 +12,7 @@ use komik_db::{
     with_transaction,
     PgPool,
 };
-use komik_job::TaskClient;
+use komik_job::client::TaskClient;
 use komik_util::generate_secret;
 use komik_uuid::Uuid;
 

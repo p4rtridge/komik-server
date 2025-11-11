@@ -1,4 +1,10 @@
 <mjml>
+    <mj-head>
+        <mj-title>Confirm your Komik account</mj-title>
+        <mj-attributes>
+            <mj-all font-family="monospace" line-height="17px"/>
+        </mj-attributes>
+    </mj-head>
     <mj-body>
         <mj-section>
             <mj-column>

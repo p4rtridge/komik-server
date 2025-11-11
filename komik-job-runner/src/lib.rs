@@ -1,7 +1,7 @@
 use crate::state::{Service, ServiceInner};
 use komik_anyway::Result;
 use komik_email::Mailing;
-use komik_job::{RunnerContext, TaskContext};
+use komik_job::worker::{RunnerContext, TaskContext};
 use komik_service::job::Job;
 use komik_service::mail::MailService;
 use komik_uuid::Uuid;
