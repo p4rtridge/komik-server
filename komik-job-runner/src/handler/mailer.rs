@@ -1,6 +1,6 @@
 use crate::{state::Service, Runnable};
 use komik_anyway::Result;
-use komik_job::{RunnerContext, TaskContext};
+use komik_job::worker::{RunnerContext, TaskContext};
 use komik_service::job::mailer::SendConfirmationMail;
 use komik_service::mail::dto::ConfirmAccountMail;
 

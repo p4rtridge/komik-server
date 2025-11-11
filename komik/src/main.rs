@@ -1,7 +1,7 @@
 use clap::Parser;
 use komik_anyway::Result;
 use komik_config::Config;
-use komik_job::TaskClient;
+use komik_job::client::TaskClient;
 use komik_service::job;
 use std::path::PathBuf;
 use tikv_jemallocator::Jemalloc;

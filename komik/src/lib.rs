@@ -1,6 +1,6 @@
 use komik_anyway::Result;
 use komik_db::PgPool;
-use komik_job::TaskClient;
+use komik_job::client::TaskClient;
 use komik_service::job::Job;
 use state::{Service, ServiceInner};
 

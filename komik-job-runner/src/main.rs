@@ -2,7 +2,7 @@ use clap::Parser;
 use komik_anyway::Result;
 use komik_config::Config;
 use komik_email::Mailing;
-use komik_job::TaskWorker;
+use komik_job::worker::TaskWorker;
 use std::path::PathBuf;
 use tikv_jemallocator::Jemalloc;
 

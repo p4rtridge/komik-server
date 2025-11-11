@@ -14,10 +14,11 @@ pub struct ConfirmAccount<'a> {
 impl RenderableMail for ConfirmAccount<'_> {
     fn render_mail(&self) -> Result<RenderedMail> {
         let rendered_mjml = self.render()?;
-        let parsed_mjml = Mjml::parse(&rendered_mjml)?.element;
+        let parsed_mjml = Mjml::parse(rendered_mjml)?.element;
         
-        // TODO: Get subject from template metadata
-        let subject = "Confirm your Komik account".to_string();
+        let subject = parsed_mjml
+            .get_title()
+            .expect("[BUG] Missing title in MJML template");
         
         let body = parsed_mjml.render(&RenderOptions::default())?;
         let plain_text = format!(
