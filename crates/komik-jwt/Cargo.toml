@@ -6,9 +6,9 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
+eyre.workspace = true
 jsonwebtoken.workspace = true
 serde.workspace = true
-eyre.workspace = true
 
 [lints]
 workspace = true

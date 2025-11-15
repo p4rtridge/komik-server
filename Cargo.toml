@@ -14,8 +14,8 @@ members = [
     "crates/komik-derive",
     "crates/komik-derive/impl",
     "crates/komik-email",
-    "crates/komik-job",
     "crates/komik-extractor",
+    "crates/komik-job",
     "crates/komik-jwt",
     "crates/komik-observability",
     "crates/komik-service",
@@ -26,7 +26,7 @@ members = [
 ]
 
 [workspace.package]
-authors = ["anhduc130703@gmail.com", ]
+authors = ["anhduc130703@gmail.com",]
 edition = "2024"
 version = "0.1.0"
 license = "Apache-2.0"
@@ -47,8 +47,8 @@ komik-config = { path = "crates/komik-config" }
 komik-db = { path = "crates/komik-db" }
 komik-derive = { path = "crates/komik-derive" }
 komik-email = { path = "crates/komik-email" }
-komik-job = { path = "crates/komik-job" }
 komik-extractor = { path = "crates/komik-extractor" }
+komik-job = { path = "crates/komik-job" }
 komik-jwt = { path = "crates/komik-jwt" }
 komik-observability = { path = "crates/komik-observability" }
 komik-service = { path = "crates/komik-service" }
@@ -81,9 +81,9 @@ sonic-rs = { version = "0.5.6" }
 garde = { version = "0.22.0", features = ["derive", "email", "regex", "serde"] }
 
 # crypto
-sha2 = { version = "0.10.9" }
 argon2 = { version = "0.6.0-rc.2", features = ["std"] }
 jsonwebtoken = { version = "10.2.0", features = ["rust_crypto"] }
+sha2 = { version = "0.10.9" }
 
 # scheduler
 apalis = { version = "0.7.3" }
