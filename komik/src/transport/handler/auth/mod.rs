@@ -1,6 +1,7 @@
-use axum::extract::State;
+use crate::transport::responder::ResponseJson;
+use axum::extract::{Query, State};
 use komik_anyway::Result;
-use komik_json::Json;
+use komik_extractor::Json;
 use komik_service::auth::{dto::SignUp, AuthService};
 
 mod dto;
@@ -9,12 +10,20 @@ mod dto;
 pub async fn sign_up(
     State(service): State<AuthService>,
     Json(payload): Json<dto::SignUp>,
-) -> Result<Json<()>> {
+) -> Result<ResponseJson<()>> {
     let payload = SignUp::builder()
         .username(payload.username)
         .email(payload.email)
         .password(payload.password)
         .build();
 
-    Ok(Json(service.sign_up(payload).await?))
+    Ok(service.sign_up(payload).await?.into())
+}
+
+#[tracing::instrument(skip_all, name = "auth_handler_confirm_email")]
+pub async fn confirm(
+    State(service): State<AuthService>,
+    Query(payload): Query<dto::ConfirmationEmail>
+) -> Result<ResponseJson<()>> {
+    Ok(service.confirm_email(&payload.token).await?.into())
 }

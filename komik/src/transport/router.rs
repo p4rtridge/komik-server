@@ -7,7 +7,9 @@ pub fn create(service: Service) -> Router {
     Router::new()
         .nest(
             "/auth",
-            Router::new().route("/sign-up", routing::post(handler::auth::sign_up)),
+            Router::new()
+                .route("/sign-up", routing::post(handler::auth::sign_up))
+                .route("/confirm", routing::get(handler::auth::confirm)),
         )
         .with_state(service)
 }

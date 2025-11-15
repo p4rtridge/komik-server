@@ -14,6 +14,7 @@ komik-email.workspace = true
 komik-job.workspace = true
 komik-util.workspace = true
 komik-uuid.workspace = true
+komik-jwt.workspace = true
 
 argon2.workspace = true
 derive_more.workspace = true

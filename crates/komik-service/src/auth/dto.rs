@@ -1,6 +1,6 @@
-use std::fmt::Debug;
 use garde::Validate;
 use komik_derive::typed_builder::TypedBuilder;
+use std::fmt::Debug;
 
 #[derive(TypedBuilder, Validate)]
 pub struct SignUp {

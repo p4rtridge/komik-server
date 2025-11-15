@@ -11,7 +11,7 @@ komik-config.workspace = true
 komik-db.workspace = true
 komik-derive.workspace = true
 komik-job.workspace = true
-komik-json.workspace = true
+komik-extractor.workspace = true
 komik-observability.workspace = true
 komik-service.workspace = true
 
@@ -21,6 +21,7 @@ serde.workspace = true
 tikv-jemallocator.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+sonic-rs.workspace = true
 
 [lints]
 workspace = true

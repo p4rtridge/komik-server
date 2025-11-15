@@ -18,10 +18,10 @@ impl MailService {
     #[tracing::instrument(skip_all)]
     pub async fn send_confirmation_account_mail(
         &self,
-        payload: dto::ConfirmAccountMail<'_>,
+        payload: dto::ConfirmAccountMail,
     ) -> Result<()> {
         let mail = ConfirmAccount::builder()
-            .username(payload.username)
+            .username(&payload.username)
             // TODO: Generate actual link
             .verify_link("https://komik.com/verify?token=dummy")
             .build();

@@ -1,7 +1,7 @@
 use komik_anyway::Result;
-use komik_db::PgPool;
+use komik_config::Config;
 use komik_job::client::TaskClient;
-use komik_service::job::Job;
+use komik_service::job;
 use state::{Service, ServiceInner};
 
 pub mod state;
@@ -18,14 +18,19 @@ pub mod transport;
 /// This function will return an error if any of the underlying services fail
 /// during their initialization. For example, this could happen if a configuration
 /// is invalid or a required resource is unavailable.
-pub fn init_service(db_conn: PgPool, task_client: TaskClient<Job>) -> Result<Service> {
+pub async fn init_service(config: &Config) -> Result<Service> {
+    let db_conn = komik_db::connect(&config.database).await?;
+    let task_client = TaskClient::<job::Job>::new(&config.database).await?;
+
     let auth_service = komik_service::auth::AuthService::builder()
         .db_pool(db_conn)
         .task_scheduler(task_client)
+        .secret_key(&config.auth.secret)
+        .issuer(config.auth.issuer.to_string())
+        .confirmation_token_expiration_seconds(config.auth.confirmation_token_expiration_seconds)
+        .access_token_expiration_seconds(config.auth.access_token_expiration_seconds)
+        .refresh_token_expiration_seconds(config.auth.refresh_token_expiration_seconds)
         .build();
 
-    Ok(ServiceInner {
-         auth_service
-    }
-    .into())
+    Ok(ServiceInner { auth_service }.into())
 }

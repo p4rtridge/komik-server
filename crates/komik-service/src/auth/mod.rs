@@ -4,17 +4,20 @@ use crate::{
 };
 use argon2::{password_hash::SaltString, Argon2, PasswordHasher};
 use garde::Validate;
-use komik_anyway::{Error, Result};
+use komik_anyway::{ErrorType, Result};
 use komik_db::{
-    diesel, diesel_async::RunQueryDsl,
+    diesel::{self, result as diesel_result, ExpressionMethods},
+    diesel_async::RunQueryDsl,
     model::{NewUser, User},
     schema::users,
-    with_transaction,
-    PgPool,
+    with_connection,
+    with_transaction, PgPool,
 };
 use komik_job::client::TaskClient;
-use komik_util::generate_secret;
+use komik_jwt::{Claims, TokenError};
+use komik_util::{get_token_expiry, hash_secret};
 use komik_uuid::Uuid;
+use std::str::FromStr;
 
 pub mod dto;
 
@@ -22,6 +25,14 @@ pub mod dto;
 pub struct AuthService {
     db_pool: PgPool,
     task_scheduler: TaskClient<Job>,
+    #[builder(setter(transform = |s: &str| hash_secret(s)))]
+    secret_key: [u8; 32],
+    issuer: String,
+    confirmation_token_expiration_seconds: u64,
+    #[allow(dead_code)]
+    access_token_expiration_seconds: u64,
+    #[allow(dead_code)]
+    refresh_token_expiration_seconds: u64,
 }
 
 impl AuthService {
@@ -40,8 +51,9 @@ impl AuthService {
     pub async fn sign_up(&self, payload: SignUp) -> Result<()> {
         payload.validate()?;
 
-        tracing::debug!("Hashing password for new user");
+        let user_id = Uuid::now_v7();
         let password = payload.password;
+
         let hashed_password = komik_blocking::crypto(move || {
             let salt = SaltString::from_rng(&mut rand::rng());
             let argon2 = Argon2::default();
@@ -52,40 +64,93 @@ impl AuthService {
         })
         .await??;
 
+        let claims = Claims {
+            exp: get_token_expiry(self.confirmation_token_expiration_seconds),
+            sub: user_id.to_string(),
+            iss: self.issuer.clone(),
+            ..Default::default()
+        };
+        let confirmation_token = komik_jwt::encode(&claims, &self.secret_key)?;
+
         tracing::debug!("Inserting new user into the database");
         let new_user = with_transaction!(self.db_pool, |tx| {
-            let confirmation_token = generate_secret();
-
-            let user = diesel::insert_into(users::table)
+            let result = diesel::insert_into(users::table)
                 .values(NewUser {
-                    id: Uuid::now_v7(),
+                    id: user_id,
                     username: payload.username.as_str(),
                     email: payload.email.as_str(),
                     password: hashed_password.as_str(),
                     confirmation_token: Some(confirmation_token.as_str()),
                 })
                 .get_result::<User>(tx)
-                .await?;
+                .await;
 
-            Ok::<_, Error>(user)
+            if let Err(diesel_result::Error::DatabaseError(
+                diesel_result::DatabaseErrorKind::UniqueViolation,
+                _,
+            )) = &result
+            {
+                komik_anyway::bail!(type = ErrorType::Conflict, "Username or email already exists")
+            }
+
+            result.map_err(Into::into)
         })?;
 
-        // TODO: Consider moving this into a separate task to improve responsiveness
         tracing::debug!("Scheduling confirmation email job");
-        self.task_scheduler
-            .push(
-                SendConfirmationMail::builder()
-                    .user_id(new_user.id)
-                    .email(new_user.email)
-                    .username(new_user.username)
-                    .confirmation_token(
-                        new_user
-                            .confirmation_token
-                            .expect("[BUG] Confirmation token should be set"),
-                    )
-                    .build(),
+        let job = SendConfirmationMail::builder()
+            .user_id(new_user.id)
+            .email(new_user.email)
+            .username(new_user.username)
+            .confirmation_token(
+                new_user
+                    .confirmation_token
+                    .expect("[BUG] Confirmation token should be set"),
             )
-            .await?;
+            .build();
+
+        self.task_scheduler.push(job).await?;
+
+        Ok(())
+    }
+
+    /// Marks a user's email as confirmed based on the provided confirmation token.
+    ///
+    /// # Errors
+    /// This function will return an error if:
+    /// - The confirmation token is expired.
+    /// - The confirmation token is invalid.
+    /// - The user ID cannot be parsed from the token.
+    #[tracing::instrument(skip_all, name = "auth_service_confirm_email")]
+    pub async fn confirm_email(&self, token: &str) -> Result<()> {
+        tracing::debug!("Decoding confirmation token");
+        let decoded = komik_jwt::decode(&self.issuer, token, &self.secret_key);
+        if matches!(&decoded, Err(TokenError::Expired)) {
+            komik_anyway::bail!(type = ErrorType::Unauthorized, "Confirmation token has expired");
+        }
+        let decoded = decoded?;
+
+        let user_id = Uuid::from_str(&decoded.sub)?;
+
+        tracing::debug!("Updating user email confirmation status in the database");
+        let affected = with_connection!(self.db_pool, |tx| {
+            let affected = diesel::update(users::table)
+                .filter(users::id.eq(user_id))
+                .filter(users::is_email_confirmed.eq(false))
+                .set((
+                    users::is_email_confirmed.eq(true),
+                    users::confirmation_token.eq::<Option<String>>(None),
+                ))
+                .execute(tx)
+                .await?;
+
+            Ok::<_, komik_anyway::Error>(affected)
+        })?;
+        if affected == 0 {
+            komik_anyway::bail!(
+                type = ErrorType::NotFound,
+                "No unconfirmed user found for the provided token"
+            );
+        }
 
         Ok(())
     }

@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod mailer;
 
-#[derive(Debug, From, Deserialize, Serialize)]
+#[derive(Clone, Debug, From, Deserialize, Serialize)]
 pub enum Job {
     SendConfirmationMail(mailer::SendConfirmationMail),
 }

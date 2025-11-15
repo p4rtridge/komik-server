@@ -1,8 +1,6 @@
 use clap::Parser;
 use komik_anyway::Result;
 use komik_config::Config;
-use komik_job::client::TaskClient;
-use komik_service::job;
 use std::path::PathBuf;
 use tikv_jemallocator::Jemalloc;
 
@@ -32,10 +30,7 @@ async fn boot() -> Result<()> {
     let config = Config::load(args.config).await?;
     let _guard = komik_observability::init(&config)?;
 
-    let db_conn = komik_db::connect(&config.database).await?;
-    let task_client = TaskClient::<job::Job>::new(&config.database).await?;
-
-    let service = komik::init_service(db_conn, task_client)?;
+    let service = komik::init_service(&config).await?;
 
     komik::transport::serve(service, config).await?;
 

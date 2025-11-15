@@ -262,10 +262,8 @@ mod tests {
                 result.err()
             );
 
-            let result_value: Value = sonic_rs::from_slice(&result.unwrap()).expect(&format!(
-                "case: {}: failed to parse result bytes",
-                case.name
-            ));
+            let result_value: Value = sonic_rs::from_slice(&result.unwrap())
+                .unwrap_or_else(|_| panic!("case: {}: failed to parse result bytes", case.name));
 
             assert_eq!(result_value, case.expected_body, "case: {}", case.name);
         }

@@ -1,5 +1,5 @@
 [package]
-name = "komik-json"
+name = "komik-extractor"
 authors.workspace = true
 edition.workspace = true
 version.workspace = true

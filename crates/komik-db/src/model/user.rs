@@ -15,7 +15,6 @@ pub struct User {
     pub password: String,
     pub is_email_confirmed: bool,
     pub confirmation_token: Option<String>,
-    pub confirmation_expires_at: Option<PrimitiveDateTime>,
     pub created_at: PrimitiveDateTime,
     pub updated_at: PrimitiveDateTime,
 }
