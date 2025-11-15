@@ -25,8 +25,8 @@ mod tests {
             issuer = "komik-app"
             secret = "supersecretkey"
             confirmation-token-expiration-seconds = 3600
-            access-token-expires-after-seconds = 1800
-            refresh-token-expires-after-seconds = 7200
+            access-token-expiration-seconds = 1800
+            refresh-token-expiration-seconds = 7200
         "#;
         write!(temp_file, "{config_content}")?;
         let content = tokio::fs::read_to_string(temp_file.path()).await?;

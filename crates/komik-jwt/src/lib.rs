@@ -3,6 +3,7 @@ use jsonwebtoken::{errors::ErrorKind, Algorithm, DecodingKey, EncodingKey, Heade
 use serde::{Deserialize, Serialize};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenError {
     Expired,
     Invalid,
@@ -69,7 +70,7 @@ pub fn decode(iss: &str, token: &str, secret: &[u8]) -> Result<Claims, TokenErro
     let result =
         jsonwebtoken::decode::<Claims>(token, &DecodingKey::from_secret(secret), &validation);
 
-    match result { 
+    match result {
         Ok(decoded) => Ok(decoded.claims),
         Err(err) => match err.kind() {
             ErrorKind::ExpiredSignature => Err(TokenError::Expired),
