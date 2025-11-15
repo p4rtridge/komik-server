@@ -40,6 +40,7 @@ impl AuthService {
     pub async fn sign_up(&self, payload: SignUp) -> Result<()> {
         payload.validate()?;
 
+        tracing::debug!("Hashing password for new user");
         let password = payload.password;
         let hashed_password = komik_blocking::crypto(move || {
             let salt = SaltString::from_rng(&mut rand::rng());
@@ -51,6 +52,7 @@ impl AuthService {
         })
         .await??;
 
+        tracing::debug!("Inserting new user into the database");
         let new_user = with_transaction!(self.db_pool, |tx| {
             let confirmation_token = generate_secret();
 
@@ -68,6 +70,8 @@ impl AuthService {
             Ok::<_, Error>(user)
         })?;
 
+        // TODO: Consider moving this into a separate task to improve responsiveness
+        tracing::debug!("Scheduling confirmation email job");
         self.task_scheduler
             .push(
                 SendConfirmationMail::builder()

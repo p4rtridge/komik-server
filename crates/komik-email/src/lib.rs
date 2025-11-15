@@ -33,14 +33,10 @@ impl Mailing {
     ///
     /// This function will return an error if the SMTP transport or mailbox creation fails.
     pub fn new(config: &EmailConfig) -> Result<Self> {
-        // let transport = AsyncSmtpTransport::<Tokio1Executor>::relay(config.host.as_str())?
-        //     .credentials((config.username.as_str(), config.password.as_str()).into())
-        //     .build();
-        // TODO: Use proper port and TLS settings from config
-        let transport =
-            AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(config.host.as_str())
-                .port(1025)
-                .build();
+        let transport = AsyncSmtpTransport
+            ::<Tokio1Executor>::relay(config.host.as_str())?
+            .credentials((config.username.as_str(), config.password.as_str()).into())
+            .build();
 
         let mailbox = Mailbox::from_str(config.sender.as_str())?;
 
