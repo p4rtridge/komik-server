@@ -1,0 +1,4 @@
+*.mjml text
+*.mjml eol=lf
+*.mjml linguist-language=HTML
+*.mjml diff=html
