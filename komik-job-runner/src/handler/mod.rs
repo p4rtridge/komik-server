@@ -11,7 +11,7 @@ pub trait Runnable {
         self,
         ctx: Self::Context,
         task_ctx: TaskContext,
-    ) -> impl Future<Output =komik_anyway::Result<()>> + Send;
+    ) -> impl Future<Output = komik_anyway::Result<()>> + Send;
 }
 
 /// The main job handler function that dispatches jobs to their respective handlers.

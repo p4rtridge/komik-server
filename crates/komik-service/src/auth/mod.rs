@@ -114,7 +114,9 @@ impl AuthService {
     ///
     /// # Errors
     /// This function will return an error if:
-    /// - There is a database error during the update operation.
+    /// - The confirmation token is expired.
+    /// - The confirmation token is invalid.
+    /// - The user ID cannot be parsed from the token.
     #[tracing::instrument(skip_all, name = "auth_service_confirm_email")]
     pub async fn confirm_email(&self, token: &str) -> Result<()> {
         tracing::debug!("Decoding confirmation token");

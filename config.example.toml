@@ -2,7 +2,7 @@
 name = "komik-server"
 port = 8080
 log-level = "info,komik=debug"
-secret-key = "your-secret-key"
+secret-key = "your-32-byte-minimum-secret-key-here!!"
 
 [database]
 url = "postgresql://user:password@localhost:5432/mydatabase"

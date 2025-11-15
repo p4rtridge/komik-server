@@ -28,7 +28,7 @@ impl Uuid {
     pub fn now_v7() -> Self {
         Self(uuid::Uuid::now_v7())
     }
-    
+
     #[inline]
     fn as_ascii_bytes(&self) -> [u8; 36] {
         let mut dst = [0; 36];

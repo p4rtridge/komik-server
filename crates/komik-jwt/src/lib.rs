@@ -1,19 +1,43 @@
 use eyre::{Result, WrapErr};
 use jsonwebtoken::{errors::ErrorKind, Algorithm, DecodingKey, EncodingKey, Header, Validation};
 use serde::{Deserialize, Serialize};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub enum TokenError {
     Expired,
     Invalid,
 }
 
-#[derive(Debug, Default, Deserialize, Serialize)]
+impl From<TokenError> for eyre::Report {
+    fn from(err: TokenError) -> Self {
+        match err {
+            TokenError::Expired => eyre::eyre!("token has expired"),
+            TokenError::Invalid => eyre::eyre!("token is invalid"),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize)]
 pub struct Claims {
-    pub exp: u64,
     pub sub: String,
     pub iss: String,
-    pub iat: Option<u64>,
-    pub nbf: Option<u64>,
+    pub exp: u64,
+    pub iat: u64,
+    pub nbf: u64,
+}
+
+impl Default for Claims {
+    fn default() -> Self {
+        let now_utc = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+
+        Self {
+            sub: String::new(),
+            iss: String::new(),
+            exp: 0,
+            iat: now_utc.as_secs(),
+            nbf: now_utc.as_secs(),
+        }
+    }
 }
 
 /// Encodes the given claims into a JWT using the provided secret key.
@@ -51,13 +75,4 @@ pub fn decode(iss: &str, token: &str, secret: &[u8]) -> Result<Claims, TokenErro
     }
 
     Ok(result.unwrap().claims)
-}
-
-impl From<TokenError> for eyre::Report {
-    fn from(err: TokenError) -> Self {
-        match err {
-            TokenError::Expired => eyre::eyre!("token has expired"),
-            TokenError::Invalid => eyre::eyre!("token is invalid"),
-        }
-    }
 }
