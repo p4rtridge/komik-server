@@ -26,7 +26,7 @@ pub async fn init_service(config: &Config) -> Result<Service> {
         .db_pool(db_conn)
         .task_scheduler(task_client)
         .secret_key(&config.auth.secret)
-        .issuer(config.server.name.to_string())
+        .issuer(config.auth.issuer.to_string())
         .confirmation_token_expiration_seconds(config.auth.confirmation_token_expiration_seconds)
         .access_token_expiration_seconds(config.auth.access_token_expiration_seconds)
         .refresh_token_expiration_seconds(config.auth.refresh_token_expiration_seconds)
