@@ -11,6 +11,23 @@ pub fn generate_secret() -> String {
         .collect()
 }
 
+/// Hashes the provided secret string using SHA-256 and returns a 32-byte array.
+/// 
+/// # Panics
+/// This function will panic if the provided secret is less than 32 bytes long.
+#[must_use]
+#[inline]
+pub fn hash_secret(secret: &str) -> [u8; 32] {
+    use sha2::{Digest, Sha256};
+
+    assert!(
+        secret.len() >= 32,
+        "JWT secret must at least 32 bytes long"
+    );
+    
+    Sha256::digest(secret.as_bytes()).into()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -25,5 +42,12 @@ mod tests {
 
         let secret2 = generate_secret();
         assert_ne!(secret, secret2);
+    }
+    
+    #[test]
+    fn test_hash_secret() {
+        let secret = "this_is_a_test_secret_string_12345";
+        let hash = hash_secret(secret);
+        assert_eq!(hash.len(), 32);
     }
 }

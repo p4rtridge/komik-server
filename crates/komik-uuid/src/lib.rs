@@ -14,6 +14,21 @@ use uuid_simd::{AsciiCase, Out, UuidExt};
 pub struct Uuid(pub uuid::Uuid);
 
 impl Uuid {
+    #[must_use]
+    pub fn new_v4() -> Self {
+        Self(uuid::Uuid::new_v4())
+    }
+
+    #[must_use]
+    pub fn new_v7(ts: uuid::Timestamp) -> Self {
+        Self(uuid::Uuid::new_v7(ts))
+    }
+
+    #[must_use]
+    pub fn now_v7() -> Self {
+        Self(uuid::Uuid::now_v7())
+    }
+    
     #[inline]
     fn as_ascii_bytes(&self) -> [u8; 36] {
         let mut dst = [0; 36];
@@ -43,23 +58,6 @@ impl Uuid {
     #[must_use]
     pub const fn nil() -> Self {
         Self(uuid::Uuid::nil())
-    }
-}
-
-impl Uuid {
-    #[must_use]
-    pub fn new_v4() -> Self {
-        Self(uuid::Uuid::new_v4())
-    }
-
-    #[must_use]
-    pub fn new_v7(ts: uuid::Timestamp) -> Self {
-        Self(uuid::Uuid::new_v7(ts))
-    }
-
-    #[must_use]
-    pub fn now_v7() -> Self {
-        Self(uuid::Uuid::now_v7())
     }
 }
 

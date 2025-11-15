@@ -27,7 +27,6 @@ CREATE TABLE users
     -- Email confirmation status
     is_email_confirmed      BOOLEAN      NOT NULL DEFAULT FALSE,
     confirmation_token      TEXT,
-    confirmation_expires_at TIMESTAMP,
 
     created_at              TIMESTAMP    NOT NULL DEFAULT NOW(),
     updated_at              TIMESTAMP    NOT NULL DEFAULT NOW()
@@ -40,9 +39,5 @@ ALTER TABLE users
 ALTER TABLE users
     ADD CONSTRAINT "uk-users-email"
         UNIQUE (email);
-
-ALTER TABLE users
-    ADD CONSTRAINT "uk-users-password"
-        UNIQUE (password);
 
 -- END "users" TABLE

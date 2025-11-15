@@ -31,6 +31,13 @@ impl Error {
         }
     }
 
+    #[must_use]
+    #[inline]
+    pub const fn with_type(mut self, ty: ErrorType) -> Self {
+        self.ty = ty;
+        self
+    }
+
     #[inline]
     pub const fn error(&self) -> &eyre::Report {
         &self.inner

@@ -3,7 +3,7 @@ macro_rules! with_connection {
     ($pool:expr, |$conn_name:ident| $code:block) => {{
         let mut conn = $pool.get().await?;
         let $conn_name = &mut *conn;
-        { $code }.await
+        $code
     }};
 }
 

@@ -2,8 +2,9 @@ use crate::Error;
 use crate::ErrorType;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use komik_json::Json;
+use komik_extractor::Json;
 use serde::Serialize;
+use std::fmt::Write;
 
 macro_rules! dispatch_response {
     ($value:expr, $message:expr; {
@@ -35,12 +36,18 @@ impl IntoResponse for Error {
         tracing::debug!(error = ?self.error(), "An error occurred while processing request");
 
         if let Some(garde_report) = self.error().downcast_ref::<garde::Report>() {
-            let body = match sonic_rs::to_string(&garde_report) {
-                Ok(body) => body,
-                Err(error) => return Self::from(error).into_response(),
-            };
+            let messages = garde_report
+                .iter()
+                .fold(String::new(), |mut output, (path, error)| {
+                    if !output.is_empty() {
+                        output.push('\n');
+                    }
+                    let _ = write!(output, "{path}: {error}");
 
-            return to_axum_response(StatusCode::BAD_REQUEST, body);
+                    output
+                });
+
+            return to_axum_response(StatusCode::BAD_REQUEST, messages);
         }
 
         dispatch_response!(self.ty, self.to_string(); {
@@ -54,11 +61,21 @@ impl IntoResponse for Error {
     }
 }
 
-#[inline]
 fn to_axum_response(status_code: StatusCode, message: String) -> Response {
-    (
-        status_code,
-        Json(ErrorResponse::new(status_code.as_u16(), message)),
-    )
-        .into_response()
+    if StatusCode::INTERNAL_SERVER_ERROR == status_code {
+        (
+            status_code,
+            Json(ErrorResponse::new(
+                status_code.as_u16(),
+                "Something went wrong".to_string(),
+            )),
+        )
+            .into_response()
+    } else {
+        (
+            status_code,
+            Json(ErrorResponse::new(status_code.as_u16(), message)),
+        )
+            .into_response()
+    }
 }
