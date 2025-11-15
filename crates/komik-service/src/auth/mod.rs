@@ -61,6 +61,7 @@ impl AuthService {
 
         let claims = Claims {
             // TODO: Make expiration configurable
+            #[allow(clippy::cast_sign_loss)]
             exp: UtcDateTime::now().unix_timestamp() as u64 + 86400, // 24 hours
             sub: user_id.to_string(),
             iss: self.issuer.clone(),
