@@ -70,7 +70,7 @@ impl AuthService {
             Ok::<_, Error>(user)
         })?;
 
-        // TODO: Consider move this into a separate task to improve responsiveness
+        // TODO: Consider moving this into a separate task to improve responsiveness
         tracing::debug!("Scheduling confirmation email job");
         self.task_scheduler
             .push(
