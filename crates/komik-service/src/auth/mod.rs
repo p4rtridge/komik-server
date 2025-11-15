@@ -90,7 +90,7 @@ impl AuthService {
                 komik_anyway::bail!(type = ErrorType::Conflict, "Username or email already exists")
             }
 
-            Ok(result.unwrap())
+            result.map_err(Into::into)
         })?;
 
         tracing::debug!("Scheduling confirmation email job");
