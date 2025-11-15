@@ -2,6 +2,7 @@ use eyre::{Result, WrapErr};
 use serde::Deserialize;
 use tokio::fs;
 
+pub mod auth;
 pub mod database;
 pub mod email;
 pub mod open_telemetry;
@@ -10,6 +11,7 @@ pub mod server;
 #[derive(Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub struct Config {
+    pub auth: auth::Config,
     pub database: database::Config,
     pub email: email::Config,
     pub open_telemetry: Option<open_telemetry::Config>,

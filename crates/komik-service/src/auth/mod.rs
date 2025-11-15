@@ -15,9 +15,9 @@ use komik_db::{
 };
 use komik_job::client::TaskClient;
 use komik_jwt::{Claims, TokenError};
+use komik_util::{get_token_expiry, hash_secret};
 use komik_uuid::Uuid;
 use std::str::FromStr;
-use time::UtcDateTime;
 
 pub mod dto;
 
@@ -25,9 +25,14 @@ pub mod dto;
 pub struct AuthService {
     db_pool: PgPool,
     task_scheduler: TaskClient<Job>,
-    #[builder(setter(transform = |s: &str| komik_util::hash_secret(s)))]
+    #[builder(setter(transform = |s: &str| hash_secret(s)))]
     secret_key: [u8; 32],
     issuer: String,
+    confirmation_token_expiration_seconds: u64,
+    #[allow(dead_code)]
+    access_token_expiration_seconds: u64,
+    #[allow(dead_code)]
+    refresh_token_expiration_seconds: u64,
 }
 
 impl AuthService {
@@ -60,9 +65,7 @@ impl AuthService {
         .await??;
 
         let claims = Claims {
-            // TODO: Make expiration configurable
-            #[allow(clippy::cast_sign_loss)]
-            exp: UtcDateTime::now().unix_timestamp() as u64 + 86400, // 24 hours
+            exp: get_token_expiry(self.confirmation_token_expiration_seconds),
             sub: user_id.to_string(),
             iss: self.issuer.clone(),
             ..Default::default()

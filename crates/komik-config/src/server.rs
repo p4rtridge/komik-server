@@ -7,7 +7,6 @@ pub struct Config {
     pub name: SmolStr,
     pub port: u16,
     pub log_level: Option<SmolStr>,
-    pub secret_key: SmolStr,
 }
 
 #[cfg(test)]
@@ -24,7 +23,6 @@ mod tests {
             name = "komik-server"
             port = 8080
             log-level = "info"
-            secret-key = "super-secret-key"
         "#;
         write!(temp_file, "{config_content}")?;
 
@@ -34,7 +32,6 @@ mod tests {
         assert_eq!(config.name, "komik-server");
         assert_eq!(config.port, 8080);
         assert_eq!(config.log_level.as_deref(), Some("info"));
-        assert_eq!(config.secret_key, "super-secret-key");
 
         Ok(())
     }

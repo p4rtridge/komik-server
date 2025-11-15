@@ -25,8 +25,11 @@ pub async fn init_service(config: &Config) -> Result<Service> {
     let auth_service = komik_service::auth::AuthService::builder()
         .db_pool(db_conn)
         .task_scheduler(task_client)
-        .secret_key(&config.server.secret_key)
+        .secret_key(&config.auth.secret)
         .issuer(config.server.name.to_string())
+        .confirmation_token_expiration_seconds(config.auth.confirmation_token_expiration_seconds)
+        .access_token_expiration_seconds(config.auth.access_token_expiration_seconds)
+        .refresh_token_expiration_seconds(config.auth.refresh_token_expiration_seconds)
         .build();
 
     Ok(ServiceInner { auth_service }.into())
