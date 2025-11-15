@@ -11,3 +11,9 @@ pub struct SignUp {
 pub struct ConfirmationEmail {
     pub token: String,
 }
+
+#[derive(Deserialize)]
+pub struct SignIn {
+    pub username: String,
+    pub password: String,
+}

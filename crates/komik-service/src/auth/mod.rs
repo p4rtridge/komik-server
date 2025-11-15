@@ -1,12 +1,13 @@
 use crate::{
-    auth::dto::SignUp,
+    auth::dto::{AuthToken, SignIn, SignUp},
     job::{mailer::SendConfirmationMail, Job},
 };
-use argon2::{password_hash::SaltString, Argon2, PasswordHasher};
+use argon2::{password_hash::SaltString, Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use garde::Validate;
 use komik_anyway::{ErrorType, Result};
+use komik_db::diesel::OptionalExtension;
 use komik_db::{
-    diesel::{self, result as diesel_result, ExpressionMethods},
+    diesel::{self, result as diesel_result, ExpressionMethods, QueryDsl},
     diesel_async::RunQueryDsl,
     model::{NewUser, User},
     schema::users,
@@ -51,18 +52,17 @@ impl AuthService {
     pub async fn sign_up(&self, payload: SignUp) -> Result<()> {
         payload.validate()?;
 
-        let user_id = Uuid::now_v7();
-        let password = payload.password;
-
         let hashed_password = komik_blocking::crypto(move || {
             let salt = SaltString::from_rng(&mut rand::rng());
             let argon2 = Argon2::default();
 
             argon2
-                .hash_password(password.as_bytes(), &salt)
+                .hash_password(payload.password.as_bytes(), &salt)
                 .map(|hash| hash.to_string())
         })
         .await??;
+
+        let user_id = Uuid::now_v7();
 
         let claims = Claims {
             exp: get_token_expiry(self.confirmation_token_expiration_seconds),
@@ -153,5 +153,70 @@ impl AuthService {
         }
 
         Ok(())
+    }
+
+    /// Authenticates a user and returns an authentication token upon successful sign-in.
+    ///
+    /// # Errors
+    /// This function will return an error if:
+    /// - The username does not exist.
+    /// - The email is not confirmed.
+    /// - The password is incorrect.
+    #[tracing::instrument(skip(self), name = "auth_service_sign_in")]
+    pub async fn sign_in(&self, payload: SignIn) -> Result<AuthToken> {
+        let user = with_connection!(self.db_pool, |tx| {
+            users::table
+                .filter(users::username.eq(payload.username))
+                .first::<User>(tx)
+                .await
+                .optional()
+        })?;
+
+        let Some(user) = user else {
+            komik_anyway::bail!(type = ErrorType::Forbidden, "Wrong username or password");
+        };
+
+        if !user.is_email_confirmed {
+            komik_anyway::bail!(type = ErrorType::Unauthorized, "Email not confirmed");
+        }
+
+        let is_valid = komik_blocking::crypto(move || {
+            let password_hash = PasswordHash::new(user.password.as_str())?;
+            let argon2 = Argon2::default();
+
+            let result = argon2
+                .verify_password(payload.password.as_bytes(), &password_hash)
+                .is_ok();
+
+            Ok::<_, komik_anyway::Error>(result)
+        })
+        .await??;
+
+        if !is_valid {
+            komik_anyway::bail!(type = ErrorType::Forbidden, "Wrong username or password");
+        }
+
+        let claims = Claims {
+            sub: user.id.to_string(),
+            iss: self.issuer.clone(),
+            ..Default::default()
+        };
+
+        let access_claims = Claims {
+            exp: get_token_expiry(self.access_token_expiration_seconds),
+            ..claims.clone()
+        };
+        let access_token = komik_jwt::encode(&access_claims, &self.secret_key)?;
+
+        let refresh_claims = Claims {
+            exp: get_token_expiry(self.refresh_token_expiration_seconds),
+            ..claims
+        };
+        let refresh_token = komik_jwt::encode(&refresh_claims, &self.secret_key)?;
+
+        Ok(AuthToken {
+            access_token,
+            refresh_token,
+        })
     }
 }

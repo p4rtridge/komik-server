@@ -2,3 +2,8 @@
 *.mjml eol=lf
 *.mjml linguist-language=HTML
 *.mjml diff=html
+
+*.sql text
+*.sql eol=lf
+*.sql linguist-language=PLSQL
+*.sql diff=sql

@@ -18,7 +18,7 @@ impl From<TokenError> for eyre::Report {
     }
 }
 
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Claims {
     pub sub: String,
     pub iss: String,
