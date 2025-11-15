@@ -129,8 +129,8 @@ impl AuthService {
         let user_id = Uuid::from_str(&decoded.sub)?;
 
         tracing::debug!("Updating user email confirmation status in the database");
-        with_connection!(self.db_pool, |tx| {
-            diesel::update(users::table)
+        let affected = with_connection!(self.db_pool, |tx| {
+            let affected = diesel::update(users::table)
                 .filter(users::id.eq(user_id))
                 .filter(users::is_email_confirmed.eq(false))
                 .set((
@@ -140,8 +140,14 @@ impl AuthService {
                 .execute(tx)
                 .await?;
 
-            Ok::<_, komik_anyway::Error>(())
+            Ok::<_, komik_anyway::Error>(affected)
         })?;
+        if affected == 0 {
+            komik_anyway::bail!(
+                type = ErrorType::NotFound,
+                "No unconfirmed user found for the provided token"
+            );
+        }
 
         Ok(())
     }

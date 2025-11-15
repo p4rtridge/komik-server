@@ -22,7 +22,7 @@ pub fn hash_secret(secret: &str) -> [u8; 32] {
 
     assert!(
         secret.len() >= 32,
-        "JWT secret must at least 32 bytes long"
+        "JWT secret must be at least 32 bytes long"
     );
     
     Sha256::digest(secret.as_bytes()).into()

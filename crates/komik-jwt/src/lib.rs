@@ -28,7 +28,9 @@ pub struct Claims {
 
 impl Default for Claims {
     fn default() -> Self {
-        let now_utc = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+        let now_utc = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("[BUG] SystemTime before UNIX EPOCH!");
 
         Self {
             sub: String::new(),
@@ -67,12 +69,11 @@ pub fn decode(iss: &str, token: &str, secret: &[u8]) -> Result<Claims, TokenErro
     let result =
         jsonwebtoken::decode::<Claims>(token, &DecodingKey::from_secret(secret), &validation);
 
-    if let Err(err) = &result {
-        return match err.kind() {
+    match result { 
+        Ok(decoded) => Ok(decoded.claims),
+        Err(err) => match err.kind() {
             ErrorKind::ExpiredSignature => Err(TokenError::Expired),
             _ => Err(TokenError::Invalid),
-        };
+        },
     }
-
-    Ok(result.unwrap().claims)
 }
