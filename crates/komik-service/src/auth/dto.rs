@@ -1,6 +1,11 @@
 use garde::Validate;
 use komik_derive::typed_builder::TypedBuilder;
 use std::fmt::Debug;
+use std::fmt::Write;
+use serde::Serialize;
+use zxcvbn::zxcvbn;
+
+const MIN_PASSWORD_STRENGTH_SCORE: zxcvbn::Score = zxcvbn::Score::Three;
 
 #[derive(TypedBuilder, Validate)]
 pub struct SignUp {
@@ -8,8 +13,35 @@ pub struct SignUp {
     pub username: String,
     #[garde(email)]
     pub email: String,
-    #[garde(length(min = 8, max = 128))]
+    #[garde(custom(is_strong_password))]
     pub password: String,
+}
+
+fn is_strong_password<T>(password: &str, _context: &T) -> garde::Result {
+    let entropy = zxcvbn(password, &[]);
+
+    if entropy.score() < MIN_PASSWORD_STRENGTH_SCORE {
+        let feedback = entropy.feedback().map_or_else(
+            || "Password is too weak".into(),
+            |fb| {
+                let mut feedback = String::from("\n");
+
+                for suggestion in fb.suggestions() {
+                    let _ = writeln!(feedback, "{suggestion}");
+                }
+
+                if let Some(warning) = fb.warning() {
+                    let _ = writeln!(feedback, "Warning:\n{warning}");
+                }
+
+                feedback
+            },
+        );
+
+        return Err(garde::Error::new(feedback));
+    }
+
+    Ok(())
 }
 
 impl Debug for SignUp {
@@ -20,4 +52,25 @@ impl Debug for SignUp {
             .field("password", &"********")
             .finish()
     }
+}
+
+#[derive(TypedBuilder)]
+pub struct SignIn {
+    pub username: String,
+    pub password: String,
+}
+
+impl Debug for SignIn {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SignIn")
+            .field("username", &self.username)
+            .field("password", &"********")
+            .finish()
+    }
+}
+
+#[derive(Serialize)]
+pub struct AuthToken {
+    pub access_token: String,
+    pub refresh_token: String,
 }

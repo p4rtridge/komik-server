@@ -39,10 +39,7 @@ impl IntoResponse for Error {
             let messages = garde_report
                 .iter()
                 .fold(String::new(), |mut output, (path, error)| {
-                    if !output.is_empty() {
-                        output.push('\n');
-                    }
-                    let _ = write!(output, "{path}: {error}");
+                    let _ = writeln!(output, "{path}: {error}");
 
                     output
                 });
