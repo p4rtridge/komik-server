@@ -5,5 +5,5 @@
 
 *.sql text
 *.sql eol=lf
-*.sql linguist-language=PLSQL
+*.sql linguist-language=PLpgSQL
 *.sql diff=sql

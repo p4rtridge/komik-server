@@ -7,6 +7,7 @@ pub mod database;
 pub mod email;
 pub mod open_telemetry;
 pub mod server;
+pub mod url;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -16,6 +17,7 @@ pub struct Config {
     pub email: email::Config,
     pub open_telemetry: Option<open_telemetry::Config>,
     pub server: server::Config,
+    pub url: url::Config,
 }
 
 impl Config {

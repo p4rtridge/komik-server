@@ -1926,6 +1926,7 @@ dependencies = [
  "komik-job",
  "komik-observability",
  "komik-service",
+ "komik-url",
  "komik-uuid",
  "tikv-jemallocator",
  "tokio",
@@ -1970,12 +1971,21 @@ dependencies = [
  "komik-email",
  "komik-job",
  "komik-jwt",
+ "komik-url",
  "komik-util",
  "komik-uuid",
  "rand 0.10.0-rc.5",
  "serde",
  "tracing",
  "zxcvbn",
+]
+
+[[package]]
+name = "komik-url"
+version = "0.1.0"
+dependencies = [
+ "komik-config",
+ "smol_str",
 ]
 
 [[package]]
