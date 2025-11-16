@@ -30,9 +30,7 @@ pub struct AuthService {
     secret_key: [u8; 32],
     issuer: String,
     confirmation_token_expiration_seconds: u64,
-    #[allow(dead_code)]
     access_token_expiration_seconds: u64,
-    #[allow(dead_code)]
     refresh_token_expiration_seconds: u64,
 }
 
@@ -62,25 +60,14 @@ impl AuthService {
         })
         .await??;
 
-        let user_id = Uuid::now_v7();
-
-        let claims = Claims {
-            exp: get_token_expiry(self.confirmation_token_expiration_seconds),
-            sub: user_id.to_string(),
-            iss: self.issuer.clone(),
-            ..Default::default()
-        };
-        let confirmation_token = komik_jwt::encode(&claims, &self.secret_key)?;
-
         tracing::debug!("Inserting new user into the database");
         let new_user = with_transaction!(self.db_pool, |tx| {
             let result = diesel::insert_into(users::table)
                 .values(NewUser {
-                    id: user_id,
+                    id: Uuid::now_v7(),
                     username: payload.username.as_str(),
                     email: payload.email.as_str(),
                     password: hashed_password.as_str(),
-                    confirmation_token: Some(confirmation_token.as_str()),
                 })
                 .get_result::<User>(tx)
                 .await;
@@ -97,15 +84,20 @@ impl AuthService {
         })?;
 
         tracing::debug!("Scheduling confirmation email job");
+
+        let claims = Claims {
+            exp: get_token_expiry(self.confirmation_token_expiration_seconds),
+            sub: new_user.id.to_string(),
+            iss: self.issuer.clone(),
+            ..Default::default()
+        };
+        let confirmation_token = komik_jwt::encode(&claims, &self.secret_key)?;
+
         let job = SendConfirmationMail::builder()
             .user_id(new_user.id)
             .email(new_user.email)
             .username(new_user.username)
-            .confirmation_token(
-                new_user
-                    .confirmation_token
-                    .expect("[BUG] Confirmation token should be set"),
-            )
+            .confirmation_token(confirmation_token)
             .build();
 
         self.task_scheduler.push(job).await?;
@@ -136,10 +128,7 @@ impl AuthService {
             let affected = diesel::update(users::table)
                 .filter(users::id.eq(user_id))
                 .filter(users::is_email_confirmed.eq(false))
-                .set((
-                    users::is_email_confirmed.eq(true),
-                    users::confirmation_token.eq::<Option<String>>(None),
-                ))
+                .set(users::is_email_confirmed.eq(true))
                 .execute(tx)
                 .await?;
 
@@ -164,6 +153,7 @@ impl AuthService {
     /// - The password is incorrect.
     #[tracing::instrument(skip(self), name = "auth_service_sign_in")]
     pub async fn sign_in(&self, payload: SignIn) -> Result<AuthToken> {
+        tracing::debug!("Fetching user from the database");
         let user = with_connection!(self.db_pool, |tx| {
             users::table
                 .filter(users::username.eq(payload.username))
@@ -172,6 +162,7 @@ impl AuthService {
                 .optional()
         })?;
 
+        tracing::debug!("Verifying user credentials");
         let Some(user) = user else {
             komik_anyway::bail!(type = ErrorType::Forbidden, "Wrong username or password");
         };
@@ -196,6 +187,7 @@ impl AuthService {
             komik_anyway::bail!(type = ErrorType::Forbidden, "Wrong username or password");
         }
 
+        tracing::debug!("Generating authentication tokens");
         let claims = Claims {
             sub: user.id.to_string(),
             iss: self.issuer.clone(),

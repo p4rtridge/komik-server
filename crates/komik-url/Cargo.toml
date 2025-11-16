@@ -1,0 +1,14 @@
+[package]
+name = "komik-url"
+authors.workspace = true
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+komik-config.workspace = true
+
+smol_str.workspace = true
+
+[lints]
+workspace = true

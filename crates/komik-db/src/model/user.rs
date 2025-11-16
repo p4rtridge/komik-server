@@ -14,7 +14,6 @@ pub struct User {
     #[serde(skip_serializing)]
     pub password: String,
     pub is_email_confirmed: bool,
-    pub confirmation_token: Option<String>,
     pub created_at: PrimitiveDateTime,
     pub updated_at: PrimitiveDateTime,
 }
@@ -26,5 +25,4 @@ pub struct NewUser<'a> {
     pub username: &'a str,
     pub email: &'a str,
     pub password: &'a str,
-    pub confirmation_token: Option<&'a str>,
 }

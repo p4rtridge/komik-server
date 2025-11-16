@@ -1,12 +1,14 @@
 use komik_anyway::Result;
 use komik_email::mail::confirm_account::ConfirmAccount;
 use komik_email::Mailing;
+use komik_url::Url;
 
 pub mod dto;
 
 #[komik_derive::komik_service]
 pub struct MailService {
     mailing: Mailing,
+    url: Url,
 }
 
 impl MailService {
@@ -20,10 +22,11 @@ impl MailService {
         &self,
         payload: dto::ConfirmAccountMail,
     ) -> Result<()> {
+        let confirmation_url = self.url.confirmation_url(&payload.confirmation_token);
+
         let mail = ConfirmAccount::builder()
             .username(&payload.username)
-            // TODO: Generate actual link
-            .verify_link("https://komik.com/verify?token=dummy")
+            .verify_link(&confirmation_url)
             .build();
 
         tracing::debug!("Sending confirmation account mail");

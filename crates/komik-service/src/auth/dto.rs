@@ -1,8 +1,8 @@
 use garde::Validate;
 use komik_derive::typed_builder::TypedBuilder;
+use serde::Serialize;
 use std::fmt::Debug;
 use std::fmt::Write;
-use serde::Serialize;
 use zxcvbn::zxcvbn;
 
 const MIN_PASSWORD_STRENGTH_SCORE: zxcvbn::Score = zxcvbn::Score::Three;
