@@ -13,8 +13,8 @@ komik-email.workspace = true
 komik-job.workspace = true
 komik-observability.workspace = true
 komik-service.workspace = true
-komik-uuid.workspace = true
 komik-url.workspace = true
+komik-uuid.workspace = true
 
 clap.workspace = true
 tikv-jemallocator.workspace = true
