@@ -1,7 +1,9 @@
 use crate::user::dto::User;
-use komik_anyway::Result;
+use komik_anyway::{ErrorType, Result};
 use komik_db::{
-    diesel::{ExpressionMethods, QueryDsl},
+    diesel::{
+        result as diesel_result, {ExpressionMethods, QueryDsl},
+    },
     diesel_async::RunQueryDsl,
     model,
     schema::users,
@@ -25,10 +27,16 @@ impl UserService {
     #[tracing::instrument(skip(self), name = "user_service_profile")]
     pub async fn profile(&self, user_id: komik_uuid::Uuid) -> Result<User> {
         let user = with_connection!(self.db_pool, |tx| {
-            users::table
+            let result = users::table
                 .filter(users::id.eq(user_id))
                 .first::<model::User>(tx)
-                .await
+                .await;
+
+            if matches!(&result, Err(diesel_result::Error::NotFound)) {
+                komik_anyway::bail!(type = ErrorType::NotFound, "User not found");
+            }
+
+            result.map_err(Into::into)
         })?;
 
         Ok(User {
