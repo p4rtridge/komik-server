@@ -9,8 +9,7 @@ pub fn create(service: Service) -> Router {
         Router::new()
             .route("/sign-up", routing::post(handler::auth::sign_up))
             .route("/sign-in", routing::post(handler::auth::sign_in))
-            .route("/confirm", routing::get(handler::auth::confirm))
-            .route("/test", routing::get(handler::auth::test_fn)),
+            .route("/confirm", routing::get(handler::auth::confirm)),
     );
 
     router.layer(CorsLayer::permissive()).with_state(service)

@@ -1,4 +1,3 @@
-use crate::transport::middleware::AuthExtractor;
 use crate::transport::responder::ResponseJson;
 use axum::extract::{Query, State};
 use axum_extra::extract::SignedCookieJar;
@@ -49,10 +48,4 @@ pub async fn confirm(
     Query(payload): Query<dto::ConfirmationEmail>,
 ) -> Result<ResponseJson<()>> {
     Ok(service.confirm_email(&payload.token).await?.into())
-}
-
-pub async fn test_fn(AuthExtractor(user_id): AuthExtractor) -> Result<ResponseJson<String>> {
-    println!("User ID from AuthExtractor: {}", user_id);
-
-    Ok("test".to_string().into())
 }
