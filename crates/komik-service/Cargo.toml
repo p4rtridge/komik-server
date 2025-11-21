@@ -24,6 +24,7 @@ rand.workspace = true
 serde.workspace = true
 tracing.workspace = true
 zxcvbn.workspace = true
+time.workspace = true
 
 [lints]
 workspace = true

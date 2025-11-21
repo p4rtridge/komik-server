@@ -1902,7 +1902,6 @@ dependencies = [
  "komik-blocking",
  "komik-config",
  "komik-uuid",
- "serde",
  "time",
  "tracing",
 ]
@@ -1982,6 +1981,7 @@ dependencies = [
  "eyre",
  "jsonwebtoken",
  "serde",
+ "tracing",
 ]
 
 [[package]]
@@ -2018,6 +2018,7 @@ dependencies = [
  "komik-uuid",
  "rand 0.10.0-rc.5",
  "serde",
+ "time",
  "tracing",
  "zxcvbn",
 ]

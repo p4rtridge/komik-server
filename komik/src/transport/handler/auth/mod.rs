@@ -1,12 +1,16 @@
+use crate::consts::{ACCESS_TOKEN_COOKIE_NAME, REFRESH_TOKEN_COOKIE_NAME};
 use crate::transport::responder::ResponseJson;
 use axum::extract::{Query, State};
+use axum_extra::extract::cookie::{Cookie, SameSite};
 use axum_extra::extract::SignedCookieJar;
 use komik_anyway::Result;
 use komik_extractor::Json;
+use komik_service::auth::dto::AuthToken;
 use komik_service::auth::{
     dto::{SignIn, SignUp},
     AuthService,
 };
+use time::OffsetDateTime;
 
 mod dto;
 
@@ -37,7 +41,7 @@ pub async fn sign_in(
 
     let result = service.sign_in(payload).await?;
 
-    let cookies = dto::generate_cookies(cookies, result);
+    let cookies = set_auth_cookies(cookies, result);
 
     Ok((cookies, ().into()))
 }
@@ -48,4 +52,34 @@ pub async fn confirm(
     Query(payload): Query<dto::ConfirmationEmail>,
 ) -> Result<ResponseJson<()>> {
     Ok(service.confirm_email(&payload.token).await?.into())
+}
+
+fn set_auth_cookies(cookies: SignedCookieJar, result: AuthToken) -> SignedCookieJar {
+    let access_cookie = Cookie::build((ACCESS_TOKEN_COOKIE_NAME, result.access_token))
+        .same_site(SameSite::Strict)
+        .http_only(true)
+        // TODO: make domain configurable
+        .domain("localhost")
+        .path("/")
+        .expires(
+            #[allow(clippy::cast_possible_wrap)]
+            OffsetDateTime::from_unix_timestamp(result.access_token_expires_at as i64)
+                .expect("[BUG] Access token unix timestamp is invalid"),
+        )
+        .build();
+
+    let refresh_cookie = Cookie::build((REFRESH_TOKEN_COOKIE_NAME, result.refresh_token))
+        .same_site(SameSite::Strict)
+        .http_only(true)
+        // TODO: make domain configurable
+        .domain("localhost")
+        .path("/")
+        .expires(
+            #[allow(clippy::cast_possible_wrap)]
+            OffsetDateTime::from_unix_timestamp(result.refresh_token_expires_at as i64)
+                .expect("[BUG] Refresh token unix timestamp is invalid"),
+        )
+        .build();
+
+    cookies.add(access_cookie).add(refresh_cookie)
 }
