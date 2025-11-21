@@ -77,8 +77,8 @@ pub fn decode(iss: &str, token: &str, secret: &[u8]) -> Result<Claims, TokenErro
         Err(err) => match err.kind() {
             ErrorKind::ExpiredSignature => Err(TokenError::Expired),
             ErrorKind::InvalidToken | ErrorKind::InvalidSignature | ErrorKind::InvalidAlgorithm => Err(TokenError::Invalid),
-            err => {
-                tracing::error!("JWT decoding error: {err:?}");
+            kind => {
+                tracing::error!("JWT decoding error: {kind:?}");
                 Err(TokenError::Unknown)
             }
         },
