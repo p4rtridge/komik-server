@@ -5,9 +5,8 @@ use crate::{
 use argon2::{password_hash::SaltString, Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use garde::Validate;
 use komik_anyway::{ErrorType, Result};
-use komik_db::diesel::OptionalExtension;
 use komik_db::{
-    diesel::{self, result as diesel_result, ExpressionMethods, QueryDsl},
+    diesel::{self, result as diesel_result, ExpressionMethods, OptionalExtension, QueryDsl},
     diesel_async::RunQueryDsl,
     model::{NewUser, User},
     schema::users,
@@ -184,8 +183,7 @@ impl AuthService {
     /// - The user ID cannot be parsed from the token.
     #[tracing::instrument(skip_all, name = "auth_service_confirm_email")]
     pub async fn confirm_email(&self, token: &str) -> Result<()> {
-        let decoded_id = self.introspect_token(token)?;
-        let user_id = Uuid::from_str(&decoded_id)?;
+        let user_id = self.introspect_token(token)?;
 
         tracing::debug!("Updating user email confirmation status in the database");
         let affected = with_connection!(self.db_pool, |tx| {
@@ -215,17 +213,28 @@ impl AuthService {
     /// - The token is expired.
     /// - The token is invalid.
     #[tracing::instrument(skip_all, name = "auth_service_introspect")]
-    pub async fn introspect(&self, token: &str) -> Result<String> {
+    pub async fn introspect(&self, token: &str) -> Result<Uuid> {
         self.introspect_token(token)
     }
 
-    fn introspect_token(&self, token: &str) -> Result<String> {
+    fn introspect_token(&self, token: &str) -> Result<Uuid> {
         tracing::debug!("Decoding token");
-        let decoded = komik_jwt::decode(&self.issuer, token, &self.secret_key);
-        if matches!(&decoded, Err(TokenError::Expired)) {
-            komik_anyway::bail!(type = ErrorType::Unauthorized, "Token has expired");
-        }
 
-        Ok(decoded?.sub)
+        let decoded = match komik_jwt::decode(&self.issuer, token, &self.secret_key) {
+            Ok(decoded) => decoded,
+            Err(TokenError::Invalid) => {
+                komik_anyway::bail!(type = ErrorType::Unauthorized, "Invalid token");
+            }
+            Err(TokenError::Expired) => {
+                komik_anyway::bail!(type = ErrorType::Unauthorized, "Token has expired");
+            }
+            Err(TokenError::Unknown) => {
+                komik_anyway::bail!("Token decoding error");
+            }
+        };
+
+        let user_id = Uuid::from_str(&decoded.sub)?;
+
+        Ok(user_id)
     }
 }

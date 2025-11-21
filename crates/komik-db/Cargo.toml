@@ -14,7 +14,6 @@ komik-uuid.workspace = true
 diesel.workspace = true
 diesel-async.workspace = true
 diesel_migrations.workspace = true
-serde.workspace = true
 time.workspace = true
 tracing.workspace = true
 

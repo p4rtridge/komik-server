@@ -5,6 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenError {
+    Unknown,
     Expired,
     Invalid,
 }
@@ -14,6 +15,7 @@ impl From<TokenError> for eyre::Report {
         match err {
             TokenError::Expired => eyre::eyre!("token has expired"),
             TokenError::Invalid => eyre::eyre!("token is invalid"),
+            TokenError::Unknown => eyre::eyre!("unknown token error"),
         }
     }
 }
@@ -74,7 +76,11 @@ pub fn decode(iss: &str, token: &str, secret: &[u8]) -> Result<Claims, TokenErro
         Ok(decoded) => Ok(decoded.claims),
         Err(err) => match err.kind() {
             ErrorKind::ExpiredSignature => Err(TokenError::Expired),
-            _ => Err(TokenError::Invalid),
+            ErrorKind::InvalidToken | ErrorKind::InvalidSignature | ErrorKind::InvalidAlgorithm => Err(TokenError::Invalid),
+            kind => {
+                tracing::error!("JWT decoding error: {kind:?}");
+                Err(TokenError::Unknown)
+            }
         },
     }
 }

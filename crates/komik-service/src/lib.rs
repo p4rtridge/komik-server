@@ -1,3 +1,4 @@
 pub mod auth;
-pub mod mail;
 pub mod job;
+pub mod mail;
+pub mod user;

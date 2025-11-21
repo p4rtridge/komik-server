@@ -1,6 +1,7 @@
 use axum::extract::FromRef;
 use axum_extra::extract::cookie;
 use komik_service::auth::AuthService;
+use komik_service::user::UserService;
 
 #[derive(Clone)]
 pub struct SessionConfig {
@@ -20,6 +21,7 @@ impl SessionConfig {
 pub struct Service {
     pub auth_service: AuthService,
     pub session_config: SessionConfig,
+    pub user_service: UserService,
 }
 
 impl FromRef<Service> for cookie::Key {
