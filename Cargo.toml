@@ -96,7 +96,7 @@ apalis-sql = { version = "0.7.3", features = ["postgres", "tokio-comp", "migrate
 
 # mailer
 lettre = { version = "0.11.19", default-features = false, features = ["builder", "pool", "smtp-transport", "tokio1", "tokio1-rustls-tls", "tracing"] }
-mrml = { version = "5.0.0", default-features = false, features = ["parse", "render"] }
+mrml = { version = "5.1.0", default-features = false, features = ["parse", "render"] }
 sailfish = { version = "0.10.0", default-features = false, features = ["derive", "perf-inline"] }
 
 # tracing
@@ -114,7 +114,7 @@ quote = { version = "1.0.42" }
 syn = { version = "2.0.110", features = ["full"] }
 
 # configuration
-clap = { version = "4.5.51", features = ["derive"] }
+clap = { version = "4.5.53", features = ["derive"] }
 toml = { version = "0.9.8" }
 
 # data structures
@@ -130,4 +130,4 @@ derive_more = { version = "2.0.1", features = ["from"] }
 rand = { version = "0.10.0-rc.5" }
 tempfile = { version = "3.23.0" }
 triomphe = { version = "0.1.15" }
-typed-builder = { version = "0.23.0" }
+typed-builder = { version = "0.23.2" }

@@ -4,6 +4,7 @@ use komik_job::client::TaskClient;
 use komik_service::job;
 use state::{Service, ServiceInner};
 
+pub mod consts;
 pub mod state;
 pub mod transport;
 
@@ -23,7 +24,7 @@ pub async fn init_service(config: &Config) -> Result<Service> {
     let task_client = TaskClient::<job::Job>::new(&config.database).await?;
 
     let auth_service = komik_service::auth::AuthService::builder()
-        .db_pool(db_conn)
+        .db_pool(db_conn.clone())
         .task_scheduler(task_client)
         .secret_key(&config.auth.secret)
         .issuer(config.auth.issuer.to_string())
@@ -32,7 +33,16 @@ pub async fn init_service(config: &Config) -> Result<Service> {
         .refresh_token_expiration_seconds(config.auth.refresh_token_expiration_seconds)
         .build();
     
+    let user_service = komik_service::user::UserService::builder()
+        .db_pool(db_conn)
+        .build();
+
     let session_config = state::SessionConfig::new(config.auth.session_key.as_str());
 
-    Ok(ServiceInner { auth_service, session_config }.into())
+    Ok(ServiceInner {
+        auth_service,
+        session_config,
+        user_service,
+    }
+    .into())
 }

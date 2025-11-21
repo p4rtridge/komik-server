@@ -9,6 +9,7 @@ license.workspace = true
 eyre.workspace = true
 jsonwebtoken.workspace = true
 serde.workspace = true
+tracing.workspace = true
 
 [lints]
 workspace = true
