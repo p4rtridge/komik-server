@@ -1,5 +1,5 @@
-use rand::distr::Alphanumeric;
-use rand::Rng;
+use rand::{distr::Alphanumeric, Rng};
+use sha2::{Digest, Sha512};
 use time::UtcDateTime;
 
 #[must_use]
@@ -17,15 +17,13 @@ pub fn generate_secret() -> String {
 /// # Panics
 /// This function will panic if the provided secret is less than 32 bytes long.
 #[must_use]
-pub fn hash_secret(secret: &str) -> [u8; 32] {
-    use sha2::{Digest, Sha256};
-
+pub fn hash_secret(secret: &str) -> [u8; 64] {
     assert!(
-        secret.len() >= 32,
-        "JWT secret must be at least 32 bytes long"
+        secret.len() >= 64,
+        "JWT secret must be at least 64 bytes long"
     );
 
-    Sha256::digest(secret.as_bytes()).into()
+    Sha512::digest(secret.as_bytes()).into()
 }
 
 #[allow(clippy::cast_sign_loss)]
@@ -56,8 +54,8 @@ mod tests {
 
     #[test]
     fn test_hash_secret() {
-        let secret = "this_is_a_test_secret_string_12345";
+        let secret = "this_is_a_test_secret_string_12345_67890!@#$%^&*()_+jqeadwdjiwajdiaowjdiowajdiowajdiowajdiowajd";
         let hash = hash_secret(secret);
-        assert_eq!(hash.len(), 32);
+        assert_eq!(hash.len(), 64);
     }
 }

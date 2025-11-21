@@ -27,7 +27,7 @@ pub struct AuthService {
     db_pool: PgPool,
     task_scheduler: TaskClient<Job>,
     #[builder(setter(transform = |s: &str| hash_secret(s)))]
-    secret_key: [u8; 32],
+    secret_key: [u8; 64],
     issuer: String,
     confirmation_token_expiration_seconds: u64,
     access_token_expiration_seconds: u64,
@@ -105,45 +105,6 @@ impl AuthService {
         Ok(())
     }
 
-    /// Marks a user's email as confirmed based on the provided confirmation token.
-    ///
-    /// # Errors
-    /// This function will return an error if:
-    /// - The confirmation token is expired.
-    /// - The confirmation token is invalid.
-    /// - The user ID cannot be parsed from the token.
-    #[tracing::instrument(skip_all, name = "auth_service_confirm_email")]
-    pub async fn confirm_email(&self, token: &str) -> Result<()> {
-        tracing::debug!("Decoding confirmation token");
-        let decoded = komik_jwt::decode(&self.issuer, token, &self.secret_key);
-        if matches!(&decoded, Err(TokenError::Expired)) {
-            komik_anyway::bail!(type = ErrorType::Unauthorized, "Confirmation token has expired");
-        }
-        let decoded = decoded?;
-
-        let user_id = Uuid::from_str(&decoded.sub)?;
-
-        tracing::debug!("Updating user email confirmation status in the database");
-        let affected = with_connection!(self.db_pool, |tx| {
-            let affected = diesel::update(users::table)
-                .filter(users::id.eq(user_id))
-                .filter(users::is_email_confirmed.eq(false))
-                .set(users::is_email_confirmed.eq(true))
-                .execute(tx)
-                .await?;
-
-            Ok::<_, komik_anyway::Error>(affected)
-        })?;
-        if affected == 0 {
-            komik_anyway::bail!(
-                type = ErrorType::NotFound,
-                "No unconfirmed user found for the provided token"
-            );
-        }
-
-        Ok(())
-    }
-
     /// Authenticates a user and returns an authentication token upon successful sign-in.
     ///
     /// # Errors
@@ -212,5 +173,59 @@ impl AuthService {
             refresh_token,
             refresh_token_expires_at: refresh_claims.exp,
         })
+    }
+
+    /// Marks a user's email as confirmed based on the provided confirmation token.
+    ///
+    /// # Errors
+    /// This function will return an error if:
+    /// - The confirmation token is expired.
+    /// - The confirmation token is invalid.
+    /// - The user ID cannot be parsed from the token.
+    #[tracing::instrument(skip_all, name = "auth_service_confirm_email")]
+    pub async fn confirm_email(&self, token: &str) -> Result<()> {
+        let decoded_id = self.introspect_token(token)?;
+        let user_id = Uuid::from_str(&decoded_id)?;
+
+        tracing::debug!("Updating user email confirmation status in the database");
+        let affected = with_connection!(self.db_pool, |tx| {
+            let affected = diesel::update(users::table)
+                .filter(users::id.eq(user_id))
+                .filter(users::is_email_confirmed.eq(false))
+                .set(users::is_email_confirmed.eq(true))
+                .execute(tx)
+                .await?;
+
+            Ok::<_, komik_anyway::Error>(affected)
+        })?;
+        if affected == 0 {
+            komik_anyway::bail!(
+                type = ErrorType::NotFound,
+                "No unconfirmed user found for the provided token"
+            );
+        }
+
+        Ok(())
+    }
+
+    /// Introspects a given token and returns its claims.
+    ///
+    /// # Errors
+    /// This function will return an error if:
+    /// - The token is expired.
+    /// - The token is invalid.
+    #[tracing::instrument(skip_all, name = "auth_service_introspect")]
+    pub async fn introspect(&self, token: &str) -> Result<String> {
+        self.introspect_token(token)
+    }
+
+    fn introspect_token(&self, token: &str) -> Result<String> {
+        tracing::debug!("Decoding token");
+        let decoded = komik_jwt::decode(&self.issuer, token, &self.secret_key);
+        if matches!(&decoded, Err(TokenError::Expired)) {
+            komik_anyway::bail!(type = ErrorType::Unauthorized, "Token has expired");
+        }
+
+        Ok(decoded?.sub)
     }
 }

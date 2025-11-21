@@ -31,6 +31,8 @@ pub async fn init_service(config: &Config) -> Result<Service> {
         .access_token_expiration_seconds(config.auth.access_token_expiration_seconds)
         .refresh_token_expiration_seconds(config.auth.refresh_token_expiration_seconds)
         .build();
+    
+    let session_config = state::SessionConfig::new(config.auth.session_key.as_str());
 
-    Ok(ServiceInner { auth_service }.into())
+    Ok(ServiceInner { auth_service, session_config }.into())
 }

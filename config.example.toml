@@ -4,8 +4,9 @@ port = 8080
 log-level = "info,komik=debug"
 
 [auth]
+secret = "your-64-byte-minimum-secret-key-here!!"
+session-key = "your-64-byte-minimum-session-key!!"
 issuer = "komik"
-secret = "your-32-byte-minimum-secret-key-here!!"
 confirmation-token-expiration-seconds = 1800 # 30 minutes
 access-token-expiration-seconds = 86400 # 1 day
 refresh-token-expiration-seconds = 2592000 # 30 days

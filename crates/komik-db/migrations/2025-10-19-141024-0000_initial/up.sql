@@ -20,7 +20,7 @@ CREATE TABLE users
     id                      UUID         PRIMARY KEY,
 
     -- Use special collation to ignore case and accent differences
-    username                TEXT         NOT NULL COLLATE komik.ignore_accent_case,
+    username                VARCHAR(255) NOT NULL COLLATE komik.ignore_accent_case,
     email                   TEXT         NOT NULL,
     password                TEXT         NOT NULL,
 
