@@ -16,7 +16,7 @@ impl FromRequestParts<Service> for AuthExtractor {
     ) -> Result<Self, Self::Rejection> {
         #[allow(irrefutable_let_patterns)]
         let Ok(cookies) = SignedCookieJar::<cookie::Key>::from_request_parts(parts, state).await else {
-                komik_anyway::bail!(type = ErrorType::BadRequest, "Missing or invalid cookies");
+                komik_anyway::bail!(type = ErrorType::Unauthorized, "Missing or invalid cookies");
         };
 
         let Some(access_token) = cookies.get(ACCESS_TOKEN_COOKIE_NAME) else {
