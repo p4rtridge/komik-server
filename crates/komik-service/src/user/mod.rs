@@ -24,6 +24,7 @@ impl UserService {
     /// # Errors
     /// This function will return an error if:
     /// - There is a database error during the retrieval.
+    /// - The user with the specified ID does not exist.
     #[tracing::instrument(skip(self), name = "user_service_profile")]
     pub async fn profile(&self, user_id: komik_uuid::Uuid) -> Result<User> {
         let user = with_connection!(self.db_pool, |tx| {
