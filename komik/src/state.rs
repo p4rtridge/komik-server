@@ -21,7 +21,7 @@ impl SessionConfig {
 pub struct Service {
     pub auth_service: AuthService,
     pub session_config: SessionConfig,
-    pub user_service: UserService
+    pub user_service: UserService,
 }
 
 impl FromRef<Service> for cookie::Key {
