@@ -7,6 +7,7 @@ mod handler;
 mod responder;
 mod router;
 mod signal;
+mod middleware;
 
 /// Starts the Axum web server and listens for incoming connections.
 ///

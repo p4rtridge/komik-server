@@ -1,4 +1,4 @@
-use diesel::Connection;
+use diesel::{connection::set_default_instrumentation, Connection};
 use diesel_async::{
     async_connection_wrapper::AsyncConnectionWrapper,
     pooled_connection::{bb8::Pool, AsyncDieselConnectionManager},
@@ -13,13 +13,14 @@ pub use diesel_async;
 
 pub type PgPool = Pool<AsyncPgConnection>;
 
+mod instrument;
 pub mod model;
 pub mod pool;
 pub mod schema;
 
 pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!();
 
-/// Connects to the `PostgreSQL` database using the provided configuration
+/// Connects to the `PostgresSQL` database using the provided configuration
 /// and returns a connection pool.
 ///
 /// # Arguments
@@ -58,6 +59,8 @@ pub async fn connect(config: &DatabaseConfig) -> Result<PgPool> {
         }
     })
     .await??;
+
+    let _ = set_default_instrumentation(|| Some(Box::new(instrument::TracingInstrument::new())));
 
     let pool_config = AsyncDieselConnectionManager::new(conn_str);
 
