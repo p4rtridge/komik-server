@@ -42,7 +42,7 @@ pub async fn init_service(config: &Config) -> Result<Service> {
     Ok(ServiceInner {
         auth_service,
         session_config,
-        user_service
+        user_service,
     }
     .into())
 }
