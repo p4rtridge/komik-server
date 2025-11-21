@@ -20,7 +20,7 @@ pub fn generate_secret() -> String {
 pub fn hash_secret(secret: &str) -> [u8; 64] {
     assert!(
         secret.len() >= 64,
-        "JWT secret must be at least 32 bytes long"
+        "JWT secret must be at least 64 bytes long"
     );
 
     Sha512::digest(secret.as_bytes()).into()
@@ -54,8 +54,8 @@ mod tests {
 
     #[test]
     fn test_hash_secret() {
-        let secret = "this_is_a_test_secret_string_12345";
+        let secret = "this_is_a_test_secret_string_12345_67890!@#$%^&*()_+jqeadwdjiwajdiaowjdiowajdiowajdiowajdiowajd";
         let hash = hash_secret(secret);
-        assert_eq!(hash.len(), 32);
+        assert_eq!(hash.len(), 64);
     }
 }
