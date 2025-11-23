@@ -1,3 +1,2 @@
-#![allow(dead_code)]
-
+pub mod header;
 pub mod auth;

@@ -2,8 +2,15 @@ use axum::response::{IntoResponse, Response};
 use komik_extractor::Json;
 use serde::Serialize;
 
-pub struct ResponseJson<T> {
+pub struct ResponseJson<T = ()> {
     pub data: T,
+}
+
+impl ResponseJson<()> {
+    #[must_use]
+    pub const fn new() -> Self {
+        Self { data: () }
+    }
 }
 
 impl<T> From<T> for ResponseJson<T>
