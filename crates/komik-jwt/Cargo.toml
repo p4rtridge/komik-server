@@ -10,6 +10,7 @@ eyre.workspace = true
 jsonwebtoken.workspace = true
 serde.workspace = true
 tracing.workspace = true
+time.workspace = true
 
 [lints]
 workspace = true

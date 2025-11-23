@@ -1,5 +1,5 @@
 use crate::transport::middleware::auth::AuthExtractor;
-use crate::transport::responder::ResponseJson;
+use crate::transport::responder::PrivateCacheResponseJson;
 use axum::extract::State;
 use komik_anyway::Result;
 use komik_service::user::{dto, UserService};
@@ -8,7 +8,7 @@ use komik_service::user::{dto, UserService};
 pub async fn profile(
     State(service): State<UserService>,
     AuthExtractor(user_id): AuthExtractor,
-) -> Result<ResponseJson<dto::User>> {
+) -> Result<PrivateCacheResponseJson<dto::User>> {
     let result = service.profile(user_id).await?;
 
     Ok(result.into())

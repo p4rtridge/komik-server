@@ -1,13 +1,33 @@
 use crate::state;
 use axum::serve::ListenerExt;
+use axum_extra::extract::cookie::{Cookie, SameSite};
+use axum_extra::extract::SignedCookieJar;
 use komik_anyway::Result;
+use time::Duration;
 use tokio::net::TcpListener;
 
 mod handler;
+mod middleware;
 mod responder;
 mod router;
 mod signal;
-mod middleware;
+
+/// Sets a cookie in the provided `SignedCookieJar` with specified attributes.
+pub fn set_cookie<C>(cookies: SignedCookieJar, key_val: C, max_age: Duration) -> SignedCookieJar
+where
+    C: Into<Cookie<'static>>,
+{
+    let cookie = Cookie::build(key_val)
+        .same_site(SameSite::Strict)
+        .http_only(true)
+        // TODO: make domain configurable
+        .domain("localhost")
+        .path("/")
+        .max_age(max_age)
+        .build();
+
+    cookies.add(cookie)
+}
 
 /// Starts the Axum web server and listens for incoming connections.
 ///

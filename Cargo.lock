@@ -1847,13 +1847,12 @@ dependencies = [
  "komik-job",
  "komik-observability",
  "komik-service",
+ "komik-util",
  "komik-uuid",
  "serde",
- "sonic-rs",
  "tikv-jemallocator",
  "time",
  "tokio",
- "tower",
  "tower-http",
  "tracing",
 ]
@@ -1982,6 +1981,7 @@ dependencies = [
  "eyre",
  "jsonwebtoken",
  "serde",
+ "time",
  "tracing",
 ]
 

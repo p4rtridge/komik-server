@@ -1,6 +1,6 @@
 use rand::{distr::Alphanumeric, Rng};
 use sha2::{Digest, Sha512};
-use time::UtcDateTime;
+use time::{Duration, OffsetDateTime, UtcDateTime};
 
 #[must_use]
 #[inline]
@@ -26,10 +26,17 @@ pub fn hash_secret(secret: &str) -> [u8; 64] {
     Sha512::digest(secret.as_bytes()).into()
 }
 
-#[allow(clippy::cast_sign_loss)]
 #[must_use]
-pub fn get_token_expiry(expiration_seconds: u64) -> u64 {
-    UtcDateTime::now().unix_timestamp() as u64 + expiration_seconds
+pub fn get_token_expiry(expiration_seconds: i64) -> i64 {
+    UtcDateTime::now().unix_timestamp() + expiration_seconds
+}
+
+#[must_use]
+pub fn duration_from_unix_timestamp(unix_timestamp: i64) -> Duration {
+    let now = OffsetDateTime::now_utc().unix_timestamp();
+    let diff = now - unix_timestamp;
+
+    Duration::seconds(diff.abs())
 }
 
 #[cfg(test)]

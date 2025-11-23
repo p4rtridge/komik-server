@@ -15,16 +15,15 @@ komik-job.workspace = true
 komik-observability.workspace = true
 komik-service.workspace = true
 komik-uuid.workspace = true
+komik-util.workspace = true
 
 axum.workspace = true
 axum-extra.workspace = true
 clap.workspace = true
 serde.workspace = true
-sonic-rs.workspace = true
 tikv-jemallocator.workspace = true
 time.workspace = true
 tokio.workspace = true
-tower.workspace = true
 tower-http.workspace = true
 tracing.workspace = true
 
