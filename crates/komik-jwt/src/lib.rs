@@ -1,7 +1,7 @@
 use eyre::{Result, WrapErr};
 use jsonwebtoken::{errors::ErrorKind, Algorithm, DecodingKey, EncodingKey, Header, Validation};
 use serde::{Deserialize, Serialize};
-use std::time::{SystemTime, UNIX_EPOCH};
+use time::OffsetDateTime;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenError {
@@ -24,23 +24,21 @@ impl From<TokenError> for eyre::Report {
 pub struct Claims {
     pub sub: String,
     pub iss: String,
-    pub exp: u64,
-    pub iat: u64,
-    pub nbf: u64,
+    pub exp: i64,
+    pub iat: i64,
+    pub nbf: i64,
 }
 
 impl Default for Claims {
     fn default() -> Self {
-        let now_utc = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("[BUG] SystemTime before UNIX EPOCH!");
+        let utc_timestamp = OffsetDateTime::now_utc().unix_timestamp();
 
         Self {
             sub: String::new(),
             iss: String::new(),
             exp: 0,
-            iat: now_utc.as_secs(),
-            nbf: now_utc.as_secs(),
+            iat: utc_timestamp,
+            nbf: utc_timestamp,
         }
     }
 }
@@ -76,7 +74,9 @@ pub fn decode(iss: &str, token: &str, secret: &[u8]) -> Result<Claims, TokenErro
         Ok(decoded) => Ok(decoded.claims),
         Err(err) => match err.kind() {
             ErrorKind::ExpiredSignature => Err(TokenError::Expired),
-            ErrorKind::InvalidToken | ErrorKind::InvalidSignature | ErrorKind::InvalidAlgorithm => Err(TokenError::Invalid),
+            ErrorKind::InvalidToken | ErrorKind::InvalidSignature | ErrorKind::InvalidAlgorithm => {
+                Err(TokenError::Invalid)
+            }
             kind => {
                 tracing::error!("JWT decoding error: {kind:?}");
                 Err(TokenError::Unknown)

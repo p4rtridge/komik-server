@@ -7,18 +7,18 @@ pub struct Config {
     pub secret: SmolStr,
     pub session_key: SmolStr,
     pub issuer: SmolStr,
-    pub confirmation_token_expiration_seconds: u64,
-    pub access_token_expiration_seconds: u64,
-    pub refresh_token_expiration_seconds: u64,
+    pub confirmation_token_expiration_seconds: i64,
+    pub access_token_expiration_seconds: i64,
+    pub refresh_token_expiration_seconds: i64,
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eyre::Result;
     use std::io::Write;
     use tempfile::NamedTempFile;
-    use eyre::Result;
-    
+
     #[tokio::test]
     async fn load_auth_config() -> Result<()> {
         let mut temp_file = NamedTempFile::new()?;

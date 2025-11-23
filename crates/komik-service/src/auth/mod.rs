@@ -28,9 +28,9 @@ pub struct AuthService {
     #[builder(setter(transform = |s: &str| hash_secret(s)))]
     secret_key: [u8; 64],
     issuer: String,
-    confirmation_token_expiration_seconds: u64,
-    access_token_expiration_seconds: u64,
-    refresh_token_expiration_seconds: u64,
+    confirmation_token_expiration_seconds: i64,
+    access_token_expiration_seconds: i64,
+    refresh_token_expiration_seconds: i64,
 }
 
 impl AuthService {

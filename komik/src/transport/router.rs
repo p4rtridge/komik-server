@@ -1,6 +1,5 @@
 use super::handler;
 use crate::state::Service;
-use crate::transport::middleware;
 use axum::http::{
     header, {HeaderValue, Method},
 };
@@ -23,7 +22,6 @@ pub fn create(service: Service) -> Router {
         );
 
     router
-        .layer(middleware::header::PropagateHeaderLayer::new([header::CACHE_CONTROL, header::CACHE_STATUS]))
         .layer(
             CorsLayer::new()
                 // TODO: Update allowed origin for production
