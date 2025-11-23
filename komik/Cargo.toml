@@ -14,8 +14,8 @@ komik-extractor.workspace = true
 komik-job.workspace = true
 komik-observability.workspace = true
 komik-service.workspace = true
-komik-uuid.workspace = true
 komik-util.workspace = true
+komik-uuid.workspace = true
 
 axum.workspace = true
 axum-extra.workspace = true
