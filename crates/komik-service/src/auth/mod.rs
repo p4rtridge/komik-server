@@ -2,7 +2,7 @@ use crate::{
     auth::dto::{AuthToken, SignIn, SignUp},
     job::{mailer::SendConfirmationMail, Job},
 };
-use argon2::{password_hash::SaltString, Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
+use argon2::{password_hash::{phc::{Salt, PasswordHash}, PasswordHasher, PasswordVerifier}, Argon2};
 use garde::Validate;
 use komik_anyway::{ErrorType, Result};
 use komik_db::{
@@ -50,7 +50,7 @@ impl AuthService {
         payload.validate()?;
 
         let hashed_password = komik_blocking::crypto(move || {
-            let salt = SaltString::from_rng(&mut rand::rng());
+            let salt = Salt::from_rng(&mut rand::rng());
             let argon2 = Argon2::default();
 
             argon2

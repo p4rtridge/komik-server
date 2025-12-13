@@ -71,22 +71,22 @@ tokio = { version = "1.48.0", features = ["full"] }
 axum = { version = "0.8.7", features = ["macros"] }
 axum-extra = { version = "0.12.2", features = ["cookie-signed"] }
 tower = { version = "0.5.2" }
-tower-http = { version = "0.6.6", features = ["cors"] }
+tower-http = { version = "0.6.8", features = ["cors"] }
 
 # database
-diesel = { version = "2.3.3", features = ["postgres_backend", "uuid", "time"] }
+diesel = { version = "2.3.4", features = ["postgres_backend", "uuid", "time"] }
 diesel-async = { version = "0.7.4", features = ["async-connection-wrapper", "postgres", "bb8", "tokio"] }
-diesel_migrations = { version = "2.3.0" }
+diesel_migrations = { version = "2.3.1" }
 
 # serializer
 serde = { version = "1.0.228", features = ["derive"] }
 sonic-rs = { version = "0.5.6" }
 
 # validation
-garde = { version = "0.22.0", features = ["derive", "email", "regex", "serde"] }
+garde = { version = "0.22.1", features = ["derive", "email", "regex", "serde"] }
 
 # crypto
-argon2 = { version = "0.6.0-rc.2", features = ["std"] }
+argon2 = { version = "=0.6.0-rc.3", features = ["std"] }
 jsonwebtoken = { version = "10.2.0", features = ["rust_crypto"] }
 sha2 = { version = "0.10.9" }
 zxcvbn = { version = "3.1.0" }
@@ -98,21 +98,21 @@ apalis-sql = { version = "0.7.3", features = ["postgres", "tokio-comp", "migrate
 # mailer
 lettre = { version = "0.11.19", default-features = false, features = ["builder", "pool", "smtp-transport", "tokio1", "tokio1-rustls-tls", "tracing"] }
 mrml = { version = "5.1.0", default-features = false, features = ["parse", "render"] }
-sailfish = { version = "0.10.0", default-features = false, features = ["derive", "perf-inline"] }
+sailfish = { version = "0.10.1", default-features = false, features = ["derive", "perf-inline"] }
 
 # tracing
 opentelemetry = { version = "0.31.0", default-features = false, features = ["trace", "logs"] }
 opentelemetry-appender-tracing = { version = "0.31.1" }
 opentelemetry-otlp = { version = "0.31.0", default-features = false, features = ["grpc-tonic", "trace", "logs"] }
 opentelemetry_sdk = { version = "0.31.0", default-features = false, features = ["rt-tokio", "logs"] }
-tracing = { version = "0.1.41" }
+tracing = { version = "0.1.43" }
 tracing-opentelemetry = { version = "0.32.0", default-features = false }
-tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
+tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
 
 # proc-macro
 proc-macro2 = { version = "1.0.103" }
 quote = { version = "1.0.42" }
-syn = { version = "2.0.110", features = ["full"] }
+syn = { version = "2.0.111", features = ["full"] }
 
 # configuration
 clap = { version = "4.5.53", features = ["derive"] }
@@ -123,11 +123,11 @@ bytes = { version = "1.11.0" }
 mime = { version = "0.3.17" }
 smol_str = { version = "0.3.4", features = ["serde"] }
 time = { version = "0.3.44", features = ["serde", "serde-human-readable"] }
-uuid = { version = "1.18.1", features = ["fast-rng", "v4", "v7"] }
+uuid = { version = "1.19.0", features = ["fast-rng", "v4", "v7"] }
 uuid-simd = { version = "0.8.0", features = ["uuid"] }
 
 # utilities
-derive_more = { version = "2.0.1", features = ["from"] }
+derive_more = { version = "2.1.0", features = ["from"] }
 rand = { version = "0.10.0-rc.5" }
 tempfile = { version = "3.23.0" }
 triomphe = { version = "0.1.15" }

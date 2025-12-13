@@ -4,8 +4,7 @@ config.toml
 .envrc
 # Devenv
 .devenv*
-devenv.local.nix
-devenv.local.yaml
+devenv.nix
 
 # direnv
 .direnv
