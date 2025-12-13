@@ -7,3 +7,8 @@
 *.sql eol=lf
 *.sql linguist-language=PLpgSQL
 *.sql diff=sql
+
+*.nix text
+*.nix eol=lf
+*.nix linguist-language=Nix
+*.nix diff=nix
