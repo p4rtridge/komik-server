@@ -1,13 +1,7 @@
 /target
-/.idea
+.idea
+.vscode
 config.toml
-.envrc
-# Devenv
 .devenv*
-devenv.nix
-
-# direnv
 .direnv
-
-# pre-commit
 .pre-commit-config.yaml

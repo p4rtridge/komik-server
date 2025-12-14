@@ -1,17 +1,20 @@
 use crate::{
     auth::dto::{AuthToken, SignIn, SignUp},
-    job::{mailer::SendConfirmationMail, Job},
+    job::{Job, mailer::SendConfirmationMail},
 };
-use argon2::{password_hash::{phc::{Salt, PasswordHash}, PasswordHasher, PasswordVerifier}, Argon2};
+use argon2::{
+    Argon2,
+    password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString, rand_core::OsRng},
+};
 use garde::Validate;
 use komik_anyway::{ErrorType, Result};
 use komik_db::{
-    diesel::{self, result as diesel_result, ExpressionMethods, OptionalExtension, QueryDsl},
+    PgPool,
+    diesel::{self, ExpressionMethods, OptionalExtension, QueryDsl, result as diesel_result},
     diesel_async::RunQueryDsl,
     model::{NewUser, User},
     schema::users,
-    with_connection,
-    with_transaction, PgPool,
+    with_connection, with_transaction,
 };
 use komik_job::client::TaskClient;
 use komik_jwt::{Claims, TokenError};
@@ -50,7 +53,7 @@ impl AuthService {
         payload.validate()?;
 
         let hashed_password = komik_blocking::crypto(move || {
-            let salt = Salt::from_rng(&mut rand::rng());
+            let salt = SaltString::generate(&mut OsRng);
             let argon2 = Argon2::default();
 
             argon2

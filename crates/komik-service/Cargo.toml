@@ -20,7 +20,6 @@ komik-uuid.workspace = true
 argon2.workspace = true
 derive_more.workspace = true
 garde.workspace = true
-rand.workspace = true
 serde.workspace = true
 time.workspace = true
 tracing.workspace = true
