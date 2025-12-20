@@ -1,14 +1,6 @@
 {
   pkgs,
 }:
-let
-  rustToolchain = pkgs.fenix.stable.withComponents [
-    "cargo"
-    "rustc"
-    "clippy"
-    "rustfmt"
-  ];
-in
 {
   default = {
     name = "backend";
@@ -17,15 +9,15 @@ in
     env.JEMALLOC_OVERRIDE = "${pkgs.jemalloc}/lib/libjemalloc.so";
     env.DATABASE_URL = "postgresql://partridge:130703@localhost:5432/komik";
 
-    packages = [
-      rustToolchain
-      (pkgs.diesel-cli.override {
+    packages = with pkgs; [
+      rust-bin.stable.latest.default
+      jemalloc
+      cargo-sort
+      (diesel-cli.override {
         sqliteSupport = false;
         mysqlSupport = false;
         postgresqlSupport = true;
       })
-      pkgs.jemalloc
-      pkgs.cargo-sort
     ];
 
     process.managers = {
@@ -55,8 +47,8 @@ in
         name = "cargo-clippy";
         settings.allFeatures = true;
         packageOverrides = {
-          cargo = rustToolchain;
-          clippy = rustToolchain;
+          cargo = pkgs.rust-bin.stable.latest.default;
+          clippy = pkgs.rust-bin.stable.latest.default;
         };
       };
       machete = {
