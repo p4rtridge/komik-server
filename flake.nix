@@ -8,19 +8,15 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
-
-    flake-parts = {
-      url = "github:hercules-ci/flake-parts";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    flake-parts.url = "github:hercules-ci/flake-parts";
 
     devenv = {
       url = "github:cachix/devenv";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    fenix = {
-      url = "github:nix-community/fenix";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -30,7 +26,7 @@
       nixpkgs,
       flake-parts,
       devenv,
-      fenix,
+      rust-overlay,
       ...
     }@inputs:
     flake-parts.lib.mkFlake { inherit inputs; } {
@@ -55,7 +51,7 @@
           pkgs = import nixpkgs {
             inherit system;
             overlays = [
-              fenix.overlays.default
+              rust-overlay.overlays.default
             ];
           };
         in
