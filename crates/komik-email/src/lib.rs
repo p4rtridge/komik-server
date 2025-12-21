@@ -31,13 +31,10 @@ pub struct Mailing {
 impl Mailing {
     /// Create a new Mailing instance from the given email configuration.
     ///
-    /// # Errors
-    ///
-    /// This function will return an error if the SMTP transport or mailbox creation fails.
-    ///
     /// # Panics
     ///
     /// This function will panic if TLS parameters cannot be created.
+    #[must_use]
     pub fn new(config: &EmailConfig) -> Self {
         let email_host = config.host.to_string();
 
