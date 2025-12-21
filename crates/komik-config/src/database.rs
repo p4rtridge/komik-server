@@ -11,9 +11,9 @@ pub struct Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use eyre::Result;
     use std::io::Write;
     use tempfile::NamedTempFile;
-    use eyre::Result;
 
     #[tokio::test]
     async fn load_database_config() -> Result<()> {

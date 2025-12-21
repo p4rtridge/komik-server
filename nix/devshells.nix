@@ -1,17 +1,19 @@
 {
   pkgs,
 }:
+let
+  username = "partridge";
+  password = "12345678";
+in
 {
   default = {
     name = "backend";
 
     env.RUST_BACKTRACE = "1";
-    env.JEMALLOC_OVERRIDE = "${pkgs.jemalloc}/lib/libjemalloc.so";
-    env.DATABASE_URL = "postgresql://partridge:130703@localhost:5432/komik";
+    env.DATABASE_URL = "postgresql://${username}:${password}@localhost:5432/komik";
 
     packages = with pkgs; [
       rust-bin.stable.latest.default
-      jemalloc
       cargo-sort
       (diesel-cli.override {
         sqliteSupport = false;
@@ -22,8 +24,14 @@
 
     process.managers = {
       process-compose = {
-        tui.enable = false;
+        tui.enable = true;
       };
+    };
+
+    files = {
+      ".devenv/mailpit-auth.txt".text = ''
+        ${username}:${password}
+      '';
     };
 
     services = {
@@ -34,9 +42,23 @@
         initialDatabases = [
           {
             name = "komik";
-            user = "partridge";
-            pass = "130703";
+            user = username;
+            pass = password;
           }
+        ];
+      };
+
+      mailpit = {
+        enable = true;
+        smtpListenAddress = "127.0.0.1:1587";
+        additionalArgs = [
+          "--smtp-require-starttls"
+          "--smtp-tls-cert"
+          "sans:localhost"
+          "--smtp-tls-key"
+          "sans:localhost"
+          "--smtp-auth-file"
+          ".devenv/mailpit-auth.txt"
         ];
       };
     };
@@ -46,9 +68,11 @@
         enable = true;
         name = "cargo-clippy";
         settings.allFeatures = true;
-        packageOverrides = {
-          cargo = pkgs.rust-bin.stable.latest.default;
-          clippy = pkgs.rust-bin.stable.latest.default;
+        packageOverrides = let
+          overridePkg = pkgs.rust-bin.stable.latest.default;
+        in {
+          cargo = overridePkg;
+          clippy = overridePkg;
         };
       };
       machete = {
