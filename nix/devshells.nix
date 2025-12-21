@@ -10,9 +10,11 @@ in
     name = "backend";
 
     env.RUST_BACKTRACE = "1";
+    env.JEMALLOC_OVERRIDE = "${pkgs.jemalloc}/lib/libjemalloc.so";
     env.DATABASE_URL = "postgresql://${username}:${password}@localhost:5432/komik";
 
     packages = with pkgs; [
+      jemalloc
       rust-bin.stable.latest.default
       cargo-sort
       (diesel-cli.override {

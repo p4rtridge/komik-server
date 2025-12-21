@@ -34,6 +34,10 @@ impl Mailing {
     /// # Errors
     ///
     /// This function will return an error if the SMTP transport or mailbox creation fails.
+    /// 
+    /// # Panics
+    /// 
+    /// This function will panic if TLS parameters cannot be created.
     pub fn new(config: &EmailConfig) -> Result<Self> {
         let tls = TlsParameters::builder(config.host.to_string())
             .dangerous_accept_invalid_hostnames(config.allow_insecure_tls)
