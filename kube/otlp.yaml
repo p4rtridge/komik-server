@@ -22,7 +22,7 @@ spec:
           ports:
             - containerPort: 4317
               protocol: TCP
-            - containerPort: 3000
+            - containerPort: 5050
               protocol: TCP
           env:
             - name: GF_SERVER_HTTP_PORT

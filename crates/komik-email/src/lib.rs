@@ -1,6 +1,8 @@
 use eyre::Result;
 use komik_config::email::Config as EmailConfig;
 use lettre::message::MultiPart;
+use lettre::transport::smtp::authentication::Credentials;
+use lettre::transport::smtp::client::{Tls, TlsParameters};
 use lettre::{message::Mailbox, AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 use std::str::FromStr;
 
@@ -32,10 +34,25 @@ impl Mailing {
     /// # Errors
     ///
     /// This function will return an error if the SMTP transport or mailbox creation fails.
+    /// 
+    /// # Panics
+    /// 
+    /// This function will panic if TLS parameters cannot be created.
     pub fn new(config: &EmailConfig) -> Result<Self> {
+        let tls = TlsParameters::builder(config.host.to_string())
+            .dangerous_accept_invalid_hostnames(config.allow_insecure_tls)
+            .dangerous_accept_invalid_certs(config.allow_insecure_tls)
+            .build()
+            .expect("[BUG] Failed to create TLS parameters for email transport");
+
         let transport = AsyncSmtpTransport
-            ::<Tokio1Executor>::relay(config.host.as_str())?
-            .credentials((config.username.as_str(), config.password.as_str()).into())
+            ::<Tokio1Executor>::builder_dangerous(config.host.as_str())
+            .port(config.port)
+            .credentials(Credentials::new(
+                config.username.to_string(),
+                config.password.to_string())
+            )
+            .tls(Tls::Required(tls))
             .build();
 
         let mailbox = Mailbox::from_str(config.sender.as_str())?;

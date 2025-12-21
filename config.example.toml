@@ -16,13 +16,16 @@ scheme = "http"
 domain = "localhost:8080"
 
 [database]
-url = "postgresql://user:password@localhost:5432/mydatabase"
+url = "postgresql://partridge:12345678@localhost:5432/komik"
 max-connections = 20
 
 [email]
 host = "smtp.example.com"
-username = "admin"
-password = "12345"
+port = 587
+username = "partridge"
+password = "12345678"
+# never set this to true in production
+allow-insecure-tls = false
 sender = "komik-postie@komik.com"
 
 # Currently, only grpc endpoint is supported
