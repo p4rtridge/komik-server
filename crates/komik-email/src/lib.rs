@@ -31,36 +31,34 @@ pub struct Mailing {
 impl Mailing {
     /// Create a new Mailing instance from the given email configuration.
     ///
-    /// # Errors
-    ///
-    /// This function will return an error if the SMTP transport or mailbox creation fails.
-    /// 
     /// # Panics
-    /// 
+    ///
     /// This function will panic if TLS parameters cannot be created.
-    pub fn new(config: &EmailConfig) -> Result<Self> {
-        let tls = TlsParameters::builder(config.host.to_string())
-            .dangerous_accept_invalid_hostnames(config.allow_insecure_tls)
-            .dangerous_accept_invalid_certs(config.allow_insecure_tls)
-            .build()
-            .expect("[BUG] Failed to create TLS parameters for email transport");
+    #[must_use]
+    pub fn new(config: &EmailConfig) -> Self {
+        let email_host = config.host.to_string();
 
         let transport = AsyncSmtpTransport
-            ::<Tokio1Executor>::builder_dangerous(config.host.as_str())
+            ::<Tokio1Executor>::builder_dangerous(email_host.as_str())
             .port(config.port)
             .credentials(Credentials::new(
                 config.username.to_string(),
                 config.password.to_string())
             )
-            .tls(Tls::Required(tls))
+            .tls(Tls::Required(TlsParameters::builder(email_host)
+                .dangerous_accept_invalid_hostnames(config.allow_insecure_tls)
+                .dangerous_accept_invalid_certs(config.allow_insecure_tls)
+                .build()
+                .expect("[BUG] Failed to create TLS parameters for email transport")))
             .build();
 
-        let mailbox = Mailbox::from_str(config.sender.as_str())?;
+        let mailbox = Mailbox::from_str(config.sender.as_str())
+            .expect("[BUG] Failed to create sender mailbox from email config");
 
-        Ok(Self {
+        Self {
             sender: transport,
             sender_mailbox: mailbox,
-        })
+        }
     }
 
     /// Email the specified address using the provided mail content.

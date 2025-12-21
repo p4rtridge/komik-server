@@ -20,7 +20,7 @@ pub fn worker_name() -> String {
 ///
 /// This function returns an error if the context initialization fails.
 pub fn init_service(config: &Config) -> Result<Service> {
-    let mailing = Mailing::new(&config.email)?;
+    let mailing = Mailing::new(&config.email);
     let url = Url::new(&config.url);
 
     let mail_service = MailService::builder().mailing(mailing).url(url).build();
